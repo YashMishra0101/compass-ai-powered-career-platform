@@ -14,7 +14,7 @@ _Compass helps you navigate your career journey with clarity and confidence._
 
 ## Overview
 
-**Compass** is a full-stack, AI-powered career management platform that combines resume analysis, job application tracking, company research, career analytics, and real-time voice communities into a single workspace.
+**Compass** is a full-stack, AI-powered career management platform that combines AI Resume Analysis, Job Application Tracking, AI Company Research, and Real-Time Voice Communities into a single workspace.
 
 It is not a job discovery, job listing, or recruitment platform. Instead, Compass focuses on helping users manage their job search, make informed career decisions, and connect with peers.
 
@@ -30,10 +30,10 @@ It is not a job discovery, job listing, or recruitment platform. Instead, Compas
 
 <!-- Frontend & Validation -->
 
+![pnpm](https://img.shields.io/badge/pnpm-222222?style=for-the-badge&logo=pnpm&logoColor=F69220)
+![Vite](https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white)
 ![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
-![Vite](https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white)
-![pnpm](https://img.shields.io/badge/pnpm-222222?style=for-the-badge&logo=pnpm&logoColor=F69220)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-0F172A?style=for-the-badge&logo=tailwindcss&logoColor=38BDF8)
 ![shadcn/ui](https://img.shields.io/badge/shadcn%2Fui-18181B?style=for-the-badge&logo=shadcnui&logoColor=white)
 ![Zustand](https://img.shields.io/badge/Zustand-443E38?style=for-the-badge)
