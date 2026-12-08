@@ -177,10 +177,6 @@ flowchart TD
     class O,R storage;
 ```
 
-> Each scan is saved independently. AI must not fabricate
-
-> qualifications or generate numerical resume scores.
-
 ### 02 / Job Application Tracker & AI Company Research
 
 A centralized workspace for tracking applications from the moment an opportunity is saved to its final outcome.
@@ -349,12 +345,6 @@ flowchart TD
     class F,P,Q,R host;
     class N,S,T exit;
 ```
-
-> All participants, including the host, can use standard
-
-> participant controls. Moderation controls are restricted
-
-> to the room host.
 
 ### Shared / Authentication & User Profile
 

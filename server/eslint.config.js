@@ -1,11 +1,15 @@
 import js from '@eslint/js';
-import { defineConfig } from 'eslint/config';
+import { defineConfig, globalIgnores } from 'eslint/config';
 import tseslint from 'typescript-eslint';
 
-export default defineConfig({
-  files: ['src/**/*.ts'], //means: apply this config only to TypeScript files inside the src folder, including files in any of its subfolders, at any depth.
-  extends: [js.configs.recommended, tseslint.configs.recommended],
-});
+
+export default defineConfig([
+  globalIgnores(['src/generated/prisma/']),
+  {
+    files: ['src/**/*.ts'],
+    extends: [js.configs.recommended, tseslint.configs.recommended],
+  },
+]);
 
 
 /*
