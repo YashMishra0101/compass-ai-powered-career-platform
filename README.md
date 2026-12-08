@@ -91,33 +91,24 @@ It is not a job discovery, job listing, or recruitment platform. Instead, Compas
 
 Upload a PDF resume and receive structured, actionable feedback, with or without a target job description.
 
-- **Resume extraction:** Extract available personal and professional information, including education, skills, experience, internships, projects, certifications, and achievements.
-- **Resume analysis:** Identify strong points, weak points, and relevant improvement suggestions grounded in credible guidance.
-- **Optional job description comparison:** Compare the resume with a supplied job description and provide role-specific strengths, gaps, and recommendations.
-- **Google job-search queries:** Generate relevant search queries from the user's skills and experience; users can view and copy them to perform their own searches.
-- **Scan history:** Store every scan separately with its timestamp, extracted information, and complete feedback. New scans never overwrite previous results.
+| Section                                | What You Get                                                                                                                                                                       |
+| :------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Resume Extraction                      | Extract available personal and professional information, including education, skills, experience, internships, projects, certifications, and achievements.                         |
+| Match Analysis                         | When a job description is provided, receive a Strong / Partial / Weak match assessment, relevant strengths, missing keywords, and role-specific gaps.                              |
+| Key Strengths                          | Clear explanations of the strengths identified in the resume.                                                                                                                      |
+| Areas for Improvement                  | Specific, actionable recommendations grounded in credible guidance.                                                                                                                |
+| Advanced Search Queries (Google Dorks) | 15 targeted search queries: 8 for job searches, 4 for interview preparation, and 3 for interview experiences. Users can view and copy these queries to perform their own searches. |
+| Analysis History                       | Every scan is saved separately with its timestamp, extracted information, and complete feedback. New scans never overwrite previous results.                                       |
+| Works Without a Job Description        | Analyze a resume independently, without supplying a target job description.                                                                                                        |
+
+**What are Google Dorks?** Advanced Google search queries using operators such as `site:`, `"exact phrase"`, and `after:` to find relevant opportunities and interview resources. Compass generates targeted queries based on the resume and any supplied job description.
 
 #### Resume Analysis Workflow
 
 ```mermaid
-%%{init: {
-    "theme": "base",
-    "flowchart": {
-        "htmlLabels": true,
-        "nodeSpacing": 18,
-        "rankSpacing": 22,
-        "padding": 8,
-        "curve": "basis"
-    },
-    "themeVariables": {
-        "fontSize": "12px",
-        "fontFamily": "Arial, sans-serif",
-        "lineColor": "#94A3B8",
-        "primaryTextColor": "#1E293B"
-    }
-}}%%
+%%{init: {"theme": "base", "flowchart": {"htmlLabels": false, "nodeSpacing": 24, "rankSpacing": 32, "padding": 18, "curve": "basis"}, "themeVariables": {"fontSize": "14px", "fontFamily": "Arial, sans-serif", "lineColor": "#94A3B8", "primaryTextColor": "#1E293B"}, "htmlLabels": false}}%%
 flowchart TD
-    A([Authenticated User])
+    A(["Authenticated<br/>User"])
     B["Upload Resume PDF"]
     C["Validate PDF"]
     D{"Valid PDF?"}
@@ -130,11 +121,11 @@ flowchart TD
     K["Strong Points"]
     L["Weak Points"]
     M["Research-Backed<br/>Improvement Suggestions"]
-    N["Generate Google<br/>Job Search Queries"]
-    O["Save New Scan Result"]
+    N["Generate Advanced<br/>Search Queries"]
+    O["Save New<br/>Scan Result"]
     P["Display Complete Analysis"]
     Q["View and Copy<br/>Search Queries"]
-    R[("Resume Scan History")]
+    R[("Resume Scan<br/>History")]
     S["View Previous<br/>Scan Results"]
     A --> B
     B --> C
@@ -208,32 +199,47 @@ Only the company name and role are required to create a record. Additional detai
 
 #### Application Status Model
 
-The dashboard aggregates eight application statuses. AI Company Research is available after saving an application, regardless of its status. Arrows show typical, not mandatory, transitions.
+The dashboard aggregates **nine application statuses**. AI Company Research is available after saving an application, regardless of its status.
+
+| Status         | Icon |
+| :------------- | :--: |
+| Saved          |  🔖  |
+| Applied        |  📝  |
+| Assessment     |  🧪  |
+| Interview      |  📞  |
+| Offer Received |  ✅  |
+| Rejected       |  ❌  |
+| On Hold        |  ⏸️  |
+| No Response    |  ⏳  |
+| Withdrawn      |  🚫  |
+
+The diagram shows **all nine available status options**. Users can update an application's status as appropriate; the options are not mandatory sequential stages. AI Company Research remains available regardless of the selected status.
 
 ```mermaid
-%%{init: {"theme":"base","flowchart":{"htmlLabels":true,"nodeSpacing":18,"rankSpacing":30,"padding":10,"curve":"basis"},"themeVariables":{"fontSize":"12px","fontFamily":"Arial, sans-serif","lineColor":"#94A3B8","primaryTextColor":"#1E293B"}}}%%
+%%{init: {"theme": "base", "flowchart": {"htmlLabels": false, "nodeSpacing": 24, "rankSpacing": 32, "padding": 18, "curve": "basis"}, "themeVariables": {"fontSize": "14px", "fontFamily": "Arial, sans-serif", "lineColor": "#94A3B8", "primaryTextColor": "#1E293B"}, "htmlLabels": false}}%%
 flowchart LR
-    J[Job Application] --> S[Saved]
-    S --> AI["AI Company<br/>Research"]
+    J[Job Application] --> ST[Application Status]
+    J --> AI["AI Company<br/>Research"]
     AI --> INFO["Company Info<br/>& Insights"]
-    S --> A[Applied]
-    A --> T[Assessment]
-    A --> I[Interview]
-    T --> I
-    I --> O[Offer Received]
-    A -.-> N[No Response]
-    I -.-> R[Rejected]
-    T -.-> R
-    A -.-> W[Withdrawn]
-    I -.-> W
-    classDef research fill:#E0F2FE,stroke:#0284C7,color:#0C4A6E,stroke-width:1.5px
-    class AI,INFO research
+    ST --> S[Saved]
+    ST --> A[Applied]
+    ST --> T[Assessment]
+    ST --> I[Interview]
+    ST --> O[Offer Received]
+    ST --> R[Rejected]
+    ST --> H[On Hold]
+    ST --> N[No Response]
+    ST --> W[Withdrawn]
+    classDef research fill:#E0F2FE,stroke:#0284C7,color:#0C4A6E,stroke-width:1.5px;
     classDef status fill:#F1F5F9,stroke:#94A3B8,color:#1E293B;
     classDef success fill:#DCFCE7,stroke:#16A34A,color:#14532D;
+    classDef pending fill:#FEF3C7,stroke:#D97706,color:#78350F;
     classDef exit fill:#FEE2E2,stroke:#DC2626,color:#991B1B;
-    class J,S,A,T,I status;
+    class AI,INFO research;
+    class J,ST,S,A,T,I status;
     class O success;
-    class N,R,W exit;
+    class H,N pending;
+    class R,W exit;
 ```
 
 #### AI Company Research
@@ -250,6 +256,59 @@ Each saved job application includes a **Research Company with AI** button. Resea
 | Research summary           | Concise findings with source links and publication dates where available                         |
 
 Each application allows up to **three research runs** (one initial run and two rescans). Results are saved separately, never overwritten, and available in research history.
+
+#### AI Company Research Workflow
+
+```mermaid
+%%{init: {"theme": "base", "flowchart": {"htmlLabels": false, "nodeSpacing": 24, "rankSpacing": 32, "padding": 18, "curve": "basis"}, "themeVariables": {"fontSize": "14px", "fontFamily": "Arial, sans-serif", "lineColor": "#94A3B8", "primaryTextColor": "#1E293B"}, "htmlLabels": false}}%%
+flowchart TD
+    A(["Authenticated<br/>User"])
+    B["Open Saved<br/>Application"]
+    C["Click Research Company<br/>with AI"]
+    D{"Research Limit<br/>Available?<br/>Total: 3 runs"}
+    E["Show Limit Reached<br/>Message"]
+    F["Collect Existing Context<br/>Company, Role, JD, Notes"]
+    G["Run Grounded Research"]
+    H["Company Overview"]
+    I["Culture & Reviews"]
+    J["Salary Insights"]
+    K["Interview Insights"]
+    L["Recent Updates"]
+    M["Generate Research<br/>Summary + Citations"]
+    N["Save Research<br/>Result"]
+    O["Display Research<br/>Report"]
+    P[("Research<br/>History")]
+    Q["View Previous<br/>Research Runs"]
+    A --> B --> C --> D
+    D -->|No| E
+    D -->|Yes| F --> G
+    G --> H
+    G --> I
+    G --> J
+    G --> K
+    G --> L
+    H --> M
+    I --> M
+    J --> M
+    K --> M
+    L --> M
+    M --> N --> O
+    N --> P --> Q
+    classDef user fill:#DBEAFE,stroke:#2563EB,color:#1E3A8A,stroke-width:1.2px;
+    classDef process fill:#F1F5F9,stroke:#94A3B8,color:#1E293B,stroke-width:1px;
+    classDef decision fill:#FEF3C7,stroke:#D97706,color:#78350F,stroke-width:1.2px;
+    classDef ai fill:#EDE9FE,stroke:#7C3AED,color:#4C1D95,stroke-width:1.2px;
+    classDef result fill:#CCFBF1,stroke:#0D9488,color:#134E4A,stroke-width:1px;
+    classDef error fill:#FEE2E2,stroke:#DC2626,color:#991B1B,stroke-width:1px;
+    classDef storage fill:#E0F2FE,stroke:#0284C7,color:#0C4A6E,stroke-width:1.2px;
+    class A,B,C,Q user;
+    class D decision;
+    class E error;
+    class F process;
+    class G,H,I,J,K,L,M ai;
+    class N,O result;
+    class P storage;
+```
 
 ### 03 / Career Community & Voice Rooms
 
@@ -270,34 +329,19 @@ The user who creates a room becomes its host. Rooms have a user-defined title. H
 #### Real-Time Voice Community Workflow
 
 ```mermaid
-%%{init: {
-    "theme": "base",
-    "flowchart": {
-        "htmlLabels": true,
-        "nodeSpacing": 18,
-        "rankSpacing": 22,
-        "padding": 8,
-        "curve": "basis"
-    },
-    "themeVariables": {
-        "fontSize": "12px",
-        "fontFamily": "Arial, sans-serif",
-        "lineColor": "#94A3B8",
-        "primaryTextColor": "#1E293B"
-    }
-}}%%
+%%{init: {"theme": "base", "flowchart": {"htmlLabels": false, "nodeSpacing": 24, "rankSpacing": 32, "padding": 18, "curve": "basis"}, "themeVariables": {"fontSize": "14px", "fontFamily": "Arial, sans-serif", "lineColor": "#94A3B8", "primaryTextColor": "#1E293B"}, "htmlLabels": false}}%%
 flowchart TD
-    A([Authenticated User])
+    A(["Authenticated<br/>User"])
     B["Career Community"]
     C{"Create or Join?"}
     D["Enter Room Title"]
     E["Create Voice Room"]
     F["Assign Creator<br/>as Admin / Host"]
-    G["View Available Rooms"]
-    H["Select and Join Room"]
-    I["Real-Time Voice Room"]
-    J["View Participant List"]
-    K["View Participant Count"]
+    G["View Available<br/>Rooms"]
+    H["Select and<br/>Join Room"]
+    I["Real-Time<br/>Voice Room"]
+    J["View Participant<br/>List"]
+    K["View Participant<br/>Count"]
     L["Speak in Real Time"]
     M["Mute / Unmute<br/>Own Microphone"]
     N["Leave Room"]
@@ -358,25 +402,27 @@ flowchart TD
 The diagram shows the proposed architecture, including the React client, Express API, database, and external services.
 
 ```mermaid
-%%{init: {"theme":"base","flowchart":{"htmlLabels":true,"nodeSpacing":18,"rankSpacing":30,"padding":10,"curve":"basis"},"themeVariables":{"fontSize":"12px","fontFamily":"Arial, sans-serif","lineColor":"#94A3B8","primaryTextColor":"#1E293B"}}}%%
+%%{init: {"theme": "base", "flowchart": {"htmlLabels": false, "nodeSpacing": 24, "rankSpacing": 32, "padding": 18, "curve": "basis"}, "themeVariables": {"fontSize": "14px", "fontFamily": "Arial, sans-serif", "lineColor": "#94A3B8", "primaryTextColor": "#1E293B"}, "htmlLabels": false}}%%
 flowchart TD
     User([Job Seeker])
+
     subgraph Frontend["Frontend - Vercel"]
         direction TB
-        React["React<br/>TypeScript + Vite"]
-        State["Zustand<br/>TanStack Query"]
+        React["React<br/>TypeScript<br/>Vite"]
         UI["Tailwind CSS<br/>shadcn/ui"]
-        React --> State
+        State["Zustand<br/>TanStack Query"]
         React --> UI
+        React --> State
     end
+
     subgraph Backend["Backend - Render"]
         direction TB
-        API["Node.js<br/>Express + TypeScript"]
+        API["Node.js<br/>Express<br/>TypeScript"]
         Validation["Zod<br/>Validation"]
-        Auth["Authentication<br/>& User Profile"]
-        Resume["AI Resume<br/>Analysis"]
-        Jobs["Job Tracking<br/>AI Company Research<br/>& Analytics"]
-        Voice["Voice Rooms<br/>& Access Control"]
+        Auth["Authentication<br/>User Profile"]
+        Resume["AI Resume<br/>Analyzer"]
+        Jobs["Job Tracker<br/>AI Company<br/>Research<br/>Analytics"]
+        Voice["Voice Rooms<br/>Access Control"]
         Prisma["Prisma ORM 7"]
         API --> Validation
         API --> Auth
@@ -388,14 +434,16 @@ flowchart TD
         Jobs --> Prisma
         Voice --> Prisma
     end
+
     DB[("PostgreSQL<br/>Neon")]
     Redis[("Redis")]
     AI["AI Provider"]
-    Search["Web Research<br/>& Retrieval"]
-    OAuth["Google OAuth<br/>& Email Service"]
+    Search["Web Research<br/>Retrieval"]
+    OAuth["Google OAuth<br/>Email Service"]
     RTC["Real-Time Voice<br/>Provider"]
     Sentry["Sentry"]
     Uptime["UptimeRobot"]
+
     User --> React
     React -->|HTTPS / REST| API
     Prisma --> DB
@@ -408,12 +456,14 @@ flowchart TD
     React -->|Live Audio| RTC
     React -.-> Sentry
     API -.-> Sentry
-    Uptime -.->|Health Checks| API
-    classDef client fill:#DBEAFE,stroke:#2563EB,color:#1E3A8A;
-    classDef service fill:#EDE9FE,stroke:#7C3AED,color:#4C1D95;
-    classDef storage fill:#E0F2FE,stroke:#0284C7,color:#0C4A6E;
-    classDef monitor fill:#CCFBF1,stroke:#0D9488,color:#134E4A;
-    class User,React,State,UI client;
+    Uptime -.->|Health Check| API
+
+    classDef client fill:#DBEAFE,stroke:#2563EB,color:#1E3A8A,stroke-width:1.2px;
+    classDef service fill:#EDE9FE,stroke:#7C3AED,color:#4C1D95,stroke-width:1.2px;
+    classDef storage fill:#E0F2FE,stroke:#0284C7,color:#0C4A6E,stroke-width:1.2px;
+    classDef monitor fill:#CCFBF1,stroke:#0D9488,color:#134E4A,stroke-width:1.2px;
+
+    class User,React,UI,State client;
     class API,Validation,Auth,Resume,Jobs,Voice,AI,Search,OAuth,RTC service;
     class Prisma,DB,Redis storage;
     class Sentry,Uptime monitor;
@@ -452,14 +502,14 @@ Do not commit credentials, API keys, database connection strings, or real resume
 
 Planned automated tests and manual workflow checks:
 
-| Area             | Priority checks                                                                             |
-| :--------------- | :------------------------------------------------------------------------------------------ |
-| Authentication   | Registration, sign-in, password reset, protected routes, account deletion                   |
-| Applications     | Required-field validation, CRUD, user ownership, search and status filtering                |
-| Resume analysis  | Invalid uploads, optional job description, AI failures, independent scan history            |
-| Company research | Source handling, three-run limit including concurrent requests, history preservation        |
-| Voice rooms      | Join and leave, microphone permissions, host authorization, moderation, disconnect handling |
-| Delivery         | Type checking, test execution, build verification, container configuration, CI/CD           |
+| Area             | Priority checks                                                                                               |
+| :--------------- | :------------------------------------------------------------------------------------------------------------ |
+| Authentication   | Registration, sign-in, password reset, protected routes, account deletion                                     |
+| Applications     | Required-field validation, CRUD, user ownership, search and status filtering                                  |
+| Resume analysis  | Invalid uploads, optional job description, search query categories, AI failures, and independent scan history |
+| Company research | Source handling, three-run limit including concurrent requests, history preservation                          |
+| Voice rooms      | Join and leave, microphone permissions, host authorization, moderation, disconnect handling                   |
+| Delivery         | Type checking, test execution, build verification, container configuration, CI/CD                             |
 
 Vitest and Supertest will support testing, with GitHub Actions planned for automated verification before deployment.
 
@@ -468,7 +518,7 @@ Vitest and Supertest will support testing, with GitHub Actions planned for autom
 - [ ] **Foundation** — Repository setup, project configuration, database schema, and shared validation.
 - [ ] **Authentication** — Registration, Google sign-in, password reset, profile, and account deletion.
 - [ ] **Application tracking** — CRUD, status tracking, search, filters, sorting, and dashboard analytics.
-- [ ] **AI resume analyzer** — PDF extraction, structured feedback, job description comparison, and scan history.
+- [ ] **AI resume analyzer** — PDF extraction, structured feedback, job description comparison, advanced search queries, and scan history.
 - [ ] **AI company research** — Grounded research, citations, per-application limits, and research history.
 - [ ] **Voice community** — Room discovery, live audio, participant controls, and host moderation.
 - [ ] **Quality & deployment** — Testing, Docker, CI/CD, monitoring, security review, and portfolio deployment.
