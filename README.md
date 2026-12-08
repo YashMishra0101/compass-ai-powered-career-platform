@@ -8,7 +8,7 @@ _Compass helps you navigate your career journey with clarity and confidence._
 
 ![Status: In Development](https://img.shields.io/badge/Status-In%20Development-E2A03F?style=flat-square)
 
-[Overview](#overview) · [Tech Stack](#tech-stack-hosting--observability) · [Features](#features) · [Architecture](#architecture) · [Getting Started](#getting-started) · [Roadmap](#roadmap)
+[Overview](#overview) · [Tech Stack](#tech-stack-hosting--observability) · [Features](#features) · [Architecture](#architecture) · [Getting Started](#getting-started) · [Roadmap](#roadmap) · [License and Credits](#license-and-credits)
 
 </div>
 
@@ -522,6 +522,15 @@ Vitest and Supertest will support testing, with GitHub Actions planned for autom
 - [ ] **AI company research** — Grounded research, citations, per-application limits, and research history.
 - [ ] **Voice community** — Room discovery, live audio, participant controls, and host moderation.
 - [ ] **Quality & deployment** — Testing, Docker, CI/CD, monitoring, security review, and portfolio deployment.
+
+## License & Attribution
+
+Compass is open-source software released under the [MIT License](LICENSE). You are free to use, modify, and distribute this project in accordance with the license terms.
+
+If you use, modify, or build upon Compass, attribution to the original author and repository is appreciated.
+
+- **Original Author:** Yash Mishra
+- **Original Repository:** [YashMishra0101/compass-ai-powered-career-platform](https://github.com/YashMishra0101/compass-ai-powered-career-platform)
 
 ---
 
