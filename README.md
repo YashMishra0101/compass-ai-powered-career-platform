@@ -525,12 +525,12 @@ Vitest and Supertest will support testing, with GitHub Actions planned for autom
 
 ## License & Attribution
 
-Compass is open-source software released under the [MIT License](LICENSE). You are free to use, modify, and distribute this project in accordance with the license terms.
+Compass is an open-source project licensed under the MIT License. You are free to use, modify, and distribute this project in accordance with the license terms.
 
-If you use, modify, or build upon Compass, attribution to the original author and repository is appreciated.
+As a gesture of appreciation for the work behind Compass, please consider crediting the author and linking to the GitHub repository in your project documentation.
 
-- **Original Author:** Yash Mishra
-- **Original Repository:** [YashMishra0101/compass-ai-powered-career-platform](https://github.com/YashMishra0101/compass-ai-powered-career-platform)
+- **Author:** Yash Mishra
+- **GitHub Repository:** [YashMishra0101/compass-ai-powered-career-platform](https://github.com/YashMishra0101/compass-ai-powered-career-platform)
 
 ---
 
