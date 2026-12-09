@@ -8,7 +8,7 @@ _Compass helps you navigate your career journey with clarity and confidence._
 
 ![Status: In Development](https://img.shields.io/badge/Status-In%20Development-E2A03F?style=flat-square)
 
-[Overview](#overview) · [Tech Stack](#tech-stack-hosting--observability) · [Features](#features) · [Architecture](#architecture) · [Getting Started](#getting-started) · [Roadmap](#roadmap) · [License and Credits](#license-and-credits)
+[Overview](#overview) · [Tech Stack](#tech-stack-hosting--observability) · [Features](#features) · [Architecture](#architecture) · [Getting Started](#getting-started) · [License and Credits](#license-and-credits)
 
 </div>
 
@@ -65,25 +65,28 @@ It is not a job discovery, job listing, or recruitment platform. Instead, Compas
 
 </div>
 
-| Layer                              | Technologies                 | Purpose                                               |
-| :--------------------------------- | :--------------------------- | :---------------------------------------------------- |
-| **Frontend**                       | React, TypeScript, Vite      | Responsive, component-based web application           |
-| **UI & Styling**                   | Tailwind CSS, shadcn/ui      | Consistent styling and reusable UI components         |
-| **State Management**               | Zustand                      | Client-side state management                          |
-| **Server State**                   | TanStack Query               | Data fetching, caching and mutations                  |
-| **Validation**                     | Zod                          | Runtime schema validation                             |
-| **Backend**                        | Node.js, Express, TypeScript | REST APIs, authentication and business logic          |
-| **ORM**                            | Prisma 7                     | Type-safe database access and migrations              |
-| **Database**                       | PostgreSQL, Neon             | Relational data storage and managed database hosting  |
-| **Caching**                        | Redis                        | Planned rate limiting and short-lived caching         |
-| **Package Management**             | pnpm                         | Dependency and package management                     |
-| **Testing**                        | Vitest, Supertest            | Unit, frontend and API integration testing            |
-| **Containerization**               | Docker                       | Reproducible and consistent application environments  |
-| **CI/CD**                          | GitHub Actions               | Automated testing and deployment workflows            |
-| **Frontend Hosting**               | Vercel                       | Web application deployment                            |
-| **Backend Hosting**                | Render                       | Backend API hosting                                   |
-| **Error & Performance Monitoring** | Sentry                       | Error tracking and performance monitoring             |
-| **Uptime Monitoring**              | UptimeRobot                  | Service availability monitoring through health checks |
+| Layer                              | Technologies                                                                                                    | Purpose                                               |
+| :--------------------------------- | :-------------------------------------------------------------------------------------------------------------- | :---------------------------------------------------- |
+| **Frontend**                       | React, TypeScript, Vite                                                                                         | Responsive, component-based web application           |
+| **UI & Styling**                   | Tailwind CSS, shadcn/ui                                                                                         | Consistent styling and reusable UI components         |
+| **State Management**               | Zustand                                                                                                         | Client-side state management                          |
+| **Server State**                   | TanStack Query                                                                                                  | Data fetching, caching and mutations                  |
+| **Validation**                     | Zod                                                                                                             | Runtime schema validation                             |
+| **Backend**                        | Node.js, Express, TypeScript                                                                                    | REST APIs, authentication and business logic          |
+| **ORM**                            | Prisma 7                                                                                                        | Type-safe database access and migrations              |
+| **Database**                       | PostgreSQL, Neon                                                                                                | Relational data storage and managed database hosting  |
+| **Caching**                        | Redis                                                                                                           | Planned rate limiting and short-lived caching         |
+| **AI Resume Analyzer**             | **Primary** GPT-OSS 120B (Groq) · **Fallbacks** Qwen 3.8 27B (Groq) → Gemma 4 26B (Cloudflare Workers AI)       | Planned resume analysis                               |
+| **AI Company Research Model**      | **Primary** GPT-OSS 120B (Groq) · **Fallbacks** Gemini 3.8 Flash (Google) → Gemma 4 26B (Cloudflare Workers AI) | Planned research report generation                    |
+| **Company Research Web Search**    | **Primary** Tavily · **Fallbacks** Exa → Serper                                                                 | Planned public-source discovery                       |
+| **Package Management**             | pnpm                                                                                                            | Dependency and package management                     |
+| **Testing**                        | Vitest, Supertest                                                                                               | Unit, frontend and API integration testing            |
+| **Containerization**               | Docker                                                                                                          | Reproducible and consistent application environments  |
+| **CI/CD**                          | GitHub Actions                                                                                                  | Automated testing and deployment workflows            |
+| **Frontend Hosting**               | Vercel                                                                                                          | Web application deployment                            |
+| **Backend Hosting**                | Render                                                                                                          | Backend API hosting                                   |
+| **Error & Performance Monitoring** | Sentry                                                                                                          | Error tracking and performance monitoring             |
+| **Uptime Monitoring**              | UptimeRobot                                                                                                     | Service availability monitoring through health checks |
 
 ## Features
 
@@ -167,6 +170,54 @@ flowchart TD
     class M,N,P result;
     class O,R storage;
 ```
+
+#### Resume Analysis AI Architecture
+
+Compass plans to validate the PDF and extract its text on the backend. The model receives the relevant resume text, with unnecessary personal details removed, and the job description when provided.
+
+```mermaid
+%%{init: {"theme": "base", "flowchart": {"htmlLabels": false, "nodeSpacing": 24, "rankSpacing": 32, "padding": 18, "wrappingWidth": 184, "minNodeWidth": 144, "curve": "basis"}, "themeVariables": {"fontSize": "14px", "fontFamily": "Arial, sans-serif", "lineColor": "#94A3B8", "primaryTextColor": "#1E293B"}, "htmlLabels": false}}%%
+flowchart TD
+    Upload(["Resume PDF and<br/>Optional Job Description"])
+    Prepare["Validate PDF<br/>Extract Text<br/>Prepare Model Input"]
+    Valid{"Valid Structured<br/>Analysis Returned?"}
+    Save[("Save Scan to History")]
+    Show["Display Feedback and<br/>Copyable Search Queries"]
+    Retry["Show Analysis Retry Message"]
+
+    subgraph Models["Resume Analysis Models"]
+        direction LR
+        Primary["GPT-OSS 120B<br/>Groq<br/>(Primary Model)<br/>"]
+        First["Qwen 3.8 27B<br/>Groq<br/>(First Fallback)<br/>"]
+        Second["Gemma 4 26B<br/>Cloudflare Workers AI<br/>(Final Fallback)<br/>"]
+        Primary -- "`Fallback
+`" --> First
+        First -- "`Fallback
+`" --> Second
+    end
+
+    Upload --> Prepare --> Models --> Valid
+    Valid -->|Yes| Save --> Show
+    Valid -->|No| Retry
+
+    classDef user fill:#DBEAFE,stroke:#2563EB,color:#1E3A8A,stroke-width:1.2px;
+    classDef process fill:#F1F5F9,stroke:#94A3B8,color:#1E293B,stroke-width:1px;
+    classDef decision fill:#FEF3C7,stroke:#D97706,color:#78350F,stroke-width:1.2px;
+    classDef error fill:#FEE2E2,stroke:#DC2626,color:#991B1B,stroke-width:1px;
+    classDef ai fill:#EDE9FE,stroke:#7C3AED,color:#4C1D95,stroke-width:1.2px;
+    classDef result fill:#CCFBF1,stroke:#0D9488,color:#134E4A,stroke-width:1px;
+    classDef storage fill:#E0F2FE,stroke:#0284C7,color:#0C4A6E,stroke-width:1.2px;
+    class Upload user;
+    class Prepare process;
+    class Valid decision;
+    class Primary,First,Second ai;
+    class Show result;
+    class Retry error;
+    class Save storage;
+    style Models fill:#F5F3FF,stroke:#C4B5FD,color:#4C1D95
+```
+
+Compass stops at the first model response that passes validation. If Groq is unavailable or its account-wide quota is exhausted, the backend goes directly to Cloudflare Workers AI.
 
 ### 02 / Job Application Tracker & AI Company Research
 
@@ -255,7 +306,7 @@ Each saved job application includes a **Research Company with AI** button. Resea
 | Recent updates             | Relevant news, hiring trends, and layoffs where supported by current sources                     |
 | Research summary           | Concise findings with source links and publication dates where available                         |
 
-Each application allows up to **three research runs** (one initial run and two rescans). Results are saved separately, never overwritten, and available in research history.
+Each user can complete up to **three research runs per company** (one initial run and two rescans). Multiple applications at the same company share that allowance. Each successful report is saved separately in research history.
 
 #### AI Company Research Workflow
 
@@ -265,9 +316,9 @@ flowchart TD
     A(["Authenticated<br/>User"])
     B["Open Saved<br/>Application"]
     C["Click Research Company<br/>with AI"]
-    D{"Research Limit<br/>Available?<br/>Total: 3 runs"}
+    D{"Research Run Available?<br/>3 per User per Company"}
     E["Show Limit Reached<br/>Message"]
-    F["Collect Existing Context<br/>Company, Role, JD, Notes"]
+    F["Collect Company and Role<br/>from the Application"]
     G["Run Grounded Research"]
     H["Company Overview"]
     I["Culture & Reviews"]
@@ -309,6 +360,64 @@ flowchart TD
     class N,O result;
     class P storage;
 ```
+
+#### AI Company Research Architecture
+
+Compass plans to find current public sources before generating a report. The backend searches company websites, recent reporting, and relevant forums, then passes the selected excerpts and source URLs to the report model.
+
+```mermaid
+%%{init: {"theme": "base", "flowchart": {"htmlLabels": false, "nodeSpacing": 24, "rankSpacing": 32, "padding": 18, "curve": "basis"}, "themeVariables": {"fontSize": "14px", "fontFamily": "Arial, sans-serif", "lineColor": "#94A3B8", "primaryTextColor": "#1E293B"}, "htmlLabels": false}}%%
+flowchart TD
+    Request(["Research Company<br/>from a Saved Application"])
+    Limit{"Run Available?<br/>3 per User per Company"}
+    History["Show Saved Reports"]
+    Reserve["Reserve One Research Run"]
+    Sources{"Sources Found?"}
+    Evidence["Collect Evidence<br/>and Source URLs"]
+    Valid{"Valid Report with<br/>Supported Citations?"}
+    Save[("Save Report and<br/>Count One Run")]
+    Retry["Release Reservation<br/>and Show Retry Message"]
+
+    subgraph Search["Web Search Providers"]
+        direction LR
+        Tavily["Tavily"] -->|Fallback| Exa["Exa"] -->|Fallback| Serper["Serper"]
+    end
+
+    subgraph Models["Company Research Models"]
+        direction LR
+        Primary["GPT-OSS 120B<br/>Groq<br/>(Primary Model)"]
+        First["Gemini 3.8 Flash<br/>Google<br/>(First Fallback)"]
+        Second["Gemma 4 26B<br/>Cloudflare Workers AI<br/>(Final Fallback)"]
+        Primary -->|Fallback| First -->|Fallback| Second
+    end
+
+    Request --> Limit
+    Limit -->|No| History
+    Limit -->|Yes| Reserve --> Search --> Sources
+    Sources -->|Yes| Evidence --> Models --> Valid
+    Sources -->|No| Retry
+    Valid -->|Yes| Save --> History
+    Valid -->|No| Retry
+
+    classDef user fill:#DBEAFE,stroke:#2563EB,color:#1E3A8A,stroke-width:1.2px;
+    classDef process fill:#F1F5F9,stroke:#94A3B8,color:#1E293B,stroke-width:1px;
+    classDef decision fill:#FEF3C7,stroke:#D97706,color:#78350F,stroke-width:1.2px;
+    classDef error fill:#FEE2E2,stroke:#DC2626,color:#991B1B,stroke-width:1px;
+    classDef ai fill:#EDE9FE,stroke:#7C3AED,color:#4C1D95,stroke-width:1.2px;
+    classDef result fill:#CCFBF1,stroke:#0D9488,color:#134E4A,stroke-width:1px;
+    classDef storage fill:#E0F2FE,stroke:#0284C7,color:#0C4A6E,stroke-width:1.2px;
+    class Request user;
+    class Reserve,Evidence process;
+    class Limit,Sources,Valid decision;
+    class Tavily,Exa,Serper,History result;
+    class Primary,First,Second ai;
+    class Retry error;
+    class Save storage;
+    style Search fill:#F0FDFA,stroke:#99D5CB,color:#134E4A
+    style Models fill:#F5F3FF,stroke:#C4B5FD,color:#4C1D95
+```
+
+Each model fallback receives the same excerpts and URLs. Switching providers stays within the reserved run, and Compass counts that run only when it saves a valid report.
 
 ### 03 / Career Community & Voice Rooms
 
@@ -471,16 +580,6 @@ flowchart TD
 
 **Design intent:** PostgreSQL is the durable source of application data. TanStack Query manages remote data on the frontend, while Zustand is reserved for appropriate client-side state. Redis is planned for rate limiting and selected short-lived caching where justified. AI, email, and voice service credentials stay on the server.
 
-## Security & Data Privacy
-
-Planned security and privacy controls:
-
-- **Authentication & authorization:** Secure password storage, expiring reset tokens, validated Google sign-in, session management, ownership checks, and host-role enforcement.
-- **Input & file safety:** Validate request bodies and PDF uploads, enforce upload limits, and treat resume text and retrieved web content as untrusted input.
-- **AI reliability:** Validate structured responses, avoid fabricated qualifications or unsupported research claims, and implement safeguards against prompt injection and quota abuse.
-- **Data lifecycle:** Keep resume data private, minimize information sent to external services, and remove account-associated personal data on account deletion, with provider retention constraints documented separately.
-- **Operational safety:** Keep secrets out of source control and redact personal information from telemetry. Monitor service failures and handle provider quota exhaustion gracefully.
-
 ## Getting Started
 
 Prerequisites: Node.js, pnpm, Git, PostgreSQL and Redis. Docker is planned for reproducible local services. Use versions compatible with the project dependencies.
@@ -498,38 +597,13 @@ Planned setup sequence; exact commands will be documented once the repository sc
 
 Do not commit credentials, API keys, database connection strings, or real resumes to the repository. Use synthetic resumes and test accounts for demonstrations.
 
-## Testing & Delivery
-
-Planned automated tests and manual workflow checks:
-
-| Area             | Priority checks                                                                                               |
-| :--------------- | :------------------------------------------------------------------------------------------------------------ |
-| Authentication   | Registration, sign-in, password reset, protected routes, account deletion                                     |
-| Applications     | Required-field validation, CRUD, user ownership, search and status filtering                                  |
-| Resume analysis  | Invalid uploads, optional job description, search query categories, AI failures, and independent scan history |
-| Company research | Source handling, three-run limit including concurrent requests, history preservation                          |
-| Voice rooms      | Join and leave, microphone permissions, host authorization, moderation, disconnect handling                   |
-| Delivery         | Type checking, test execution, build verification, container configuration, CI/CD                             |
-
-Vitest and Supertest will support testing, with GitHub Actions planned for automated verification before deployment.
-
-## Roadmap
-
-- [ ] **Foundation** — Repository setup, project configuration, database schema, and shared validation.
-- [ ] **Authentication** — Registration, Google sign-in, password reset, profile, and account deletion.
-- [ ] **Application tracking** — CRUD, status tracking, search, filters, sorting, and dashboard analytics.
-- [ ] **AI resume analyzer** — PDF extraction, structured feedback, job description comparison, advanced search queries, and scan history.
-- [ ] **AI company research** — Grounded research, citations, per-application limits, and research history.
-- [ ] **Voice community** — Room discovery, live audio, participant controls, and host moderation.
-- [ ] **Quality & deployment** — Testing, Docker, CI/CD, monitoring, security review, and portfolio deployment.
-
 ## License & Attribution
 
 Compass is an open-source project licensed under the MIT License. You are free to use, modify, and distribute this project in accordance with the license terms.
 
 As a gesture of appreciation for the work behind Compass, please consider crediting the author and linking to the GitHub repository in your project documentation.
 
-- **Author:** Yash Mishra
+- **Author:** Yash RK Mishra
 - **GitHub Repository:** [YashMishra0101/compass-ai-powered-career-platform](https://github.com/YashMishra0101/compass-ai-powered-career-platform)
 
 ---
