@@ -14,9 +14,11 @@ _Compass helps you navigate your career journey with clarity and confidence._
 
 ## Overview
 
-**Compass** is a full-stack, AI-powered career management platform that combines AI Resume Analysis, Job Application Tracking, AI Company Research, and Real-Time Voice Communities into a single workspace.
+**Compass** is a full-stack, AI-powered career management platform that brings resume analysis, job application tracking, company research, and live voice communities into one workspace.
 
-It is not a job discovery, job listing, or recruitment platform. Instead, Compass focuses on helping users manage their job search, make informed career decisions, and connect with peers.
+It helps job seekers stay organized, research companies before applying or interviewing, and connect with peers throughout their job search.
+
+I am currently looking for a software developer role and building this as the main project for my resume and portfolio. It showcases how I bring frontend development, backend development, and AI integration together in a single application. I would be happy to connect with hiring teams.
 
 ### Core Modules
 
@@ -87,6 +89,10 @@ It is not a job discovery, job listing, or recruitment platform. Instead, Compas
 | **Backend Hosting**                | Render                                                                                                          | Backend API hosting                                   |
 | **Error & Performance Monitoring** | Sentry                                                                                                          | Error tracking and performance monitoring             |
 | **Uptime Monitoring**              | UptimeRobot                                                                                                     | Service availability monitoring through health checks |
+
+To keep development costs low, I plan to use free API tiers for AI models and web search.
+
+You can read more about the planned setup in [`docs/ai-providers.md`](docs/ai-providers.md).
 
 ## Features
 
@@ -380,7 +386,10 @@ flowchart TD
 
     subgraph Search["Web Search Providers"]
         direction LR
-        Tavily["Tavily"] -->|Fallback| Exa["Exa"] -->|Fallback| Serper["Serper"]
+        Tavily["Tavily<br/>(Primary Provider)"]
+        Exa["Exa<br/>(First Fallback)"]
+        Serper["Serper<br/>(Final Fallback)"]
+        Tavily -->|Fallback| Exa -->|Fallback| Serper
     end
 
     subgraph Models["Company Research Models"]
