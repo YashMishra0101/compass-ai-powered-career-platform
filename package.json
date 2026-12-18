@@ -1,5 +1,12 @@
 {
   "name": "compass",
   "private": true,
-  "packageManager": "pnpm@11.29.0"
+  "packageManager": "pnpm@11.29.0",
+  "scripts": {
+    "format": "prettier --write client/src server/src",
+    "format:check": "prettier --check client/src server/src"
+  },
+  "devDependencies": {
+    "prettier": "3.10.2"
+  }
 }

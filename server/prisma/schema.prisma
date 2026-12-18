@@ -9,9 +9,74 @@ generator client {
 }
 
 model User {
-  id        String   @id @default(uuid()) @db.Uuid
-  email     String   @unique
-  createdAt DateTime @default(now())
+  id            String              @id @default(uuid()) @db.Uuid
+  email         String              @unique
+  firstName     String?
+  lastName      String?
+  passwordHash  String?
+  createdAt     DateTime            @default(now())
+  applications  JobApplication[]
+  googleAccount GoogleAccount?
+  sessions      Session[]
+  passwordReset PasswordResetToken?
 
   @@map("users")
+}
+
+model GoogleAccount {
+  id            String   @id @default(uuid()) @db.Uuid
+  googleSubject String   @unique
+  userId        String   @unique @db.Uuid
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt     DateTime @default(now())
+
+  @@map("google_accounts")
+}
+
+model Session {
+  id        String   @id @default(uuid()) @db.Uuid
+  tokenHash String   @unique
+  userId    String   @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@map("sessions")
+}
+
+model PasswordResetToken {
+  id        String   @id @default(uuid()) @db.Uuid
+  tokenHash String   @unique
+  userId    String   @unique @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@map("password_reset_tokens")
+}
+
+enum ApplicationStatus {
+  SAVED
+  APPLIED
+  ASSESSMENT
+  INTERVIEW
+  OFFER_RECEIVED
+  REJECTED
+  ON_HOLD
+  NO_RESPONSE
+  WITHDRAWN
+}
+
+model JobApplication {
+  id          String            @id @default(uuid()) @db.Uuid
+  companyName String
+  jobTitle    String
+  status      ApplicationStatus @default(SAVED)
+  userId      String            @db.Uuid
+  user        User              @relation(fields: [userId], references: [id])
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+
+  @@map("job_applications")
 }

@@ -9,6 +9,16 @@ app.get('/health', (_request, response) => {
   response.json({ status: 'ok' });
 });
 
+const developmentUserId = process.env.JOB_TRACKER_DEV_USER_ID;
+
+if (process.env.NODE_ENV === 'development' && developmentUserId) {
+  const { createApplicationsRouter } = await import(
+    './features/job-tracker/applications.routes.ts'
+  );
+
+  app.use('/api/applications', createApplicationsRouter(developmentUserId));
+}
+
 app.use((_request, response) => {
   response.status(404).json({ error: 'Route not found.' });
 });
@@ -26,7 +36,7 @@ const handleError: ErrorRequestHandler = (error: unknown, _request, response, ne
     typeof error.status === 'number' &&
     Number.isInteger(error.status) &&
     error.status >= 400 &&
-    error.status < 500
+    error.status <= 499
   ) {
     response.status(error.status).json({ error: 'Invalid request.' });
     return;
