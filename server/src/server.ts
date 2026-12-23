@@ -1,9 +1,12 @@
 import express, { type ErrorRequestHandler } from 'express';
 import { port } from './config.ts';
+import { authRouter } from './features/auth/auth.routes.ts';
 
 const app = express();
 
 app.use(express.json());
+
+app.use('/api/auth', authRouter);
 
 app.get('/health', (_request, response) => {
   response.json({ status: 'ok' });

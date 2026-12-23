@@ -3,4 +3,5 @@ packages:
   - server
 allowBuilds:
   '@prisma/engines': true
+  argon2: true
   prisma: true
