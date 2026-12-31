@@ -1,6 +1,6 @@
 # Accounts and profile
 
-[Feature designs](README.md) · [OpenAPI contract](../api/accounts.openapi.json) · [Current account ER diagram](../erd/current-schema.md)
+[OpenAPI contract](../api/accounts.openapi.json) · [Current account ER diagram](../erd/current-schema.md)
 
 **Status.** Email registration and login already have backend routes. Protected session validation, logout, Google sign-in, password recovery, profile management, and account deletion are design proposals.
 

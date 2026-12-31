@@ -1,6 +1,6 @@
 # Compass engineering design
 
-[Project README](../README.md) · [ER diagrams](erd/README.md) · [AI provider notes](ai-providers.md) · [Feature designs and API contracts](feature-designs/README.md)
+[Project README](../README.md) · [AI provider notes](ai-providers.md)
 
 [Architecture](#architecture-and-responsibilities) · [Security](#security-and-privacy) · [Reliability](#reliability-and-scalability) · [Observability](#logging-tracing-and-monitoring) · [Testing and delivery](#testing-and-delivery) · [Schema and API decisions](#implementation-readiness)
 
@@ -174,4 +174,4 @@ Confirm the free-only production fallback chain and actual provider entitlements
 | **AI Resume Analyzer** | Decide how temporary input reaches a worker, which analysis data is retained, when each copy is deleted, and what provider terms permit. |
 | **Voice Community** | Verify the proposed disconnect and fresh-join policy with LiveKit. Confirm whether the application needs persistent membership and how a departing host's rooms are closed. |
 
-Update the [proposed ER diagrams](erd/README.md) as these decisions change relationships, constraints, or record lifecycles.
+Update the proposed ER diagrams as these decisions change relationships, constraints, or record lifecycles.

@@ -1,6 +1,6 @@
 # Career Community and Voice Rooms
 
-[Feature designs](README.md) · [OpenAPI contract](../api/voice-rooms.openapi.json) · [Voice Community ER diagram](../erd/voice-community.md)
+[OpenAPI contract](../api/voice-rooms.openapi.json) · [Voice Community ER diagram](../erd/voice-community.md)
 
 **Status.** Later-release proposal. Authenticated users discover and join audio rooms. Each room has one host who can mute or remove participants and close the room.
 

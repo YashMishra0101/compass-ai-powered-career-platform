@@ -1,7 +1,5 @@
 # Current schema and account design
 
-[Back to ER diagrams](README.md)
-
 This diagram reflects the checked-in [Prisma schema](../../server/prisma/schema.prisma). A box here means a model exists in the schema. The registration and sign-in routes exist, while the Google sign-in and password recovery flows are still pending.
 
 ```mermaid

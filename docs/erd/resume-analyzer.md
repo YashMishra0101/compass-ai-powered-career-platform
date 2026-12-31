@@ -1,7 +1,5 @@
 # AI Resume Analyzer
 
-[Back to ER diagrams](README.md)
-
 `ResumeScan` and `ResumeAnalysis` are proposed. Each scan belongs to a single user and represents one submission. A new scan creates a new history entry.
 
 ```mermaid

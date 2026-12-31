@@ -1,7 +1,5 @@
 # Career Community and Voice Rooms
 
-[Back to ER diagrams](README.md)
-
 This is a proposed design for the later voice release. It covers room discovery, joining, and authorized host controls.
 
 ```mermaid

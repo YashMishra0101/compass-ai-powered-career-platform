@@ -1,7 +1,5 @@
 # Background job data and account deletion
 
-[Back to ER diagrams](README.md)
-
 This page shows the proposed durable records behind the BullMQ and Redis worker design. Jobs process two kinds of work in the first release, resume scans and company research runs.
 
 ```mermaid

@@ -1,6 +1,6 @@
 # AI Company Research
 
-[Feature designs](README.md) · [OpenAPI contract](../api/company-research.openapi.json) · [Job Tracker and research ER diagram](../erd/job-tracker-and-company-research.md)
+[OpenAPI contract](../api/company-research.openapi.json) · [Job Tracker and research ER diagram](../erd/job-tracker-and-company-research.md)
 
 **Status.** First-release proposal. A user starts research from a saved application and can revisit the reports for that company. The user has **three successful runs per company**, shared across applications.
 

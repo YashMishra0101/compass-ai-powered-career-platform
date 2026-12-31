@@ -2,7 +2,7 @@
 
 **Status:** Proposal for review.
 
-[All feature designs](README.md) · [Engineering design](../engineering-design.md#implementation-readiness) · [Job Tracker ER diagram](../erd/job-tracker-and-company-research.md) · [OpenAPI contract](../api/job-applications.openapi.json)
+[Engineering design](../engineering-design.md#implementation-readiness) · [Job Tracker ER diagram](../erd/job-tracker-and-company-research.md) · [OpenAPI contract](../api/job-applications.openapi.json)
 
 ## Scope and current baseline
 

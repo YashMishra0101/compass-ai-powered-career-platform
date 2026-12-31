@@ -1,7 +1,5 @@
 # Job Tracker and AI Company Research
 
-[Back to ER diagrams](README.md)
-
 This is the proposed model for the first release. `User` and `JobApplication` exist in Prisma today. The company link, additional application fields, and the research entities shown below are proposed.
 
 ```mermaid

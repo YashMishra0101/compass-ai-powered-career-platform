@@ -1,6 +1,6 @@
 # AI Resume Analyzer
 
-[Feature designs](README.md) · [OpenAPI contract](../api/resume-scans.openapi.json) · [Resume Analyzer ER diagram](../erd/resume-analyzer.md)
+[OpenAPI contract](../api/resume-scans.openapi.json) · [Resume Analyzer ER diagram](../erd/resume-analyzer.md)
 
 **Status.** First-release proposal. A user uploads a PDF and optionally includes a job description. Every accepted scan has its own record and can be revisited in private history.
 
