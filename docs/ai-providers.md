@@ -31,7 +31,7 @@ Groq applies its API limits at the organization level. Resume analysis and compa
 | Search API | Role in company research | Published free allowance |
 | --- | --- | --- |
 | Tavily Search API | Primary provider | 1,000 credits/month without a card. Basic search costs 1 credit and advanced costs 2, so the full allowance covers up to 1,000 basic or 500 advanced searches. Researcher is limited to 100 requests/minute. [Tavily pricing](https://www.tavily.com/pricing) · [Credit costs](https://docs.tavily.com/documentation/api-credits) · [Rate limits](https://docs.tavily.com/documentation/rate-limits) |
-| Exa Search API | First fallback | The free balance resets to $10 on the first of each month, enough for up to 2,500 Lite searches at the published base price. Completing onboarding adds a separate one-time $10 bonus. Exa may ask for a card for verification. Confirm signup requirements before relying on Exa in a no-card setup. [Exa pricing](https://exa.ai/pricing) |
+| Exa Search API | First fallback | A user's first team receives a $10 grant that resets on the first of each month, enough for up to 2,500 Lite searches at the published base price. Completing onboarding on that team adds a separate one-time $10 bonus. Confirm signup and card verification requirements before relying on Exa in a no-card setup. [Exa billing](https://exa.ai/docs/admin/billing#starter-plan-credits) · [Exa pricing](https://exa.ai/pricing) |
 | Serper Google Search API | Final fallback | 2,500 free queries advertised without requiring a card. Serper's public site gives no monthly reset for that allowance, so the project should budget it as starter credit. [Serper](https://serper.dev/) |
 
 ## How Compass plans to use them
@@ -39,6 +39,10 @@ Groq applies its API limits at the organization level. Resume analysis and compa
 1. **Resume analysis** starts with GPT-OSS through Groq. Qwen is the proposed development fallback when Groq can still serve it. Skip the shared host during a host-wide outage or exhausted shared quota. Gemma is the planned last fallback when the Cloudflare account has enough of its daily allowance left.
 2. **Company research** looks for public sources with Tavily, then Exa, then Serper if needed. GPT-OSS uses the selected excerpts and URLs to write the report. Gemini and Gemma are proposed report-generation fallbacks, subject to project access and the hosting plan. If no eligible model can produce a valid report, the run fails and releases its reservation.
 3. **Compass allows three successful research runs per user per company.** Applications for the same company share that allowance. A single report can use several search requests, so the provider's credits and Compass's run limit are tracked separately.
+
+Send search APIs only the public company and role terms needed for retrieval. On the Gemini free tier, input is limited to selected public research material. Keep resumes, job descriptions supplied by users, and private application notes out of that request. Google's terms permit product improvement uses for unpaid service content, subject to applicable regional terms. [Gemini API terms](https://aistudio.google.com/docs/terms#data-use-unpaid)
+
+Budget provider calls using request and token limits together. Keep enough capacity for both the input and expected output, and cap evidence excerpts before sending a large prompt.
 
 Provider quotas, pricing, and availability can change. The figures above come from public documentation. Compass credentials, actual account quotas, signup eligibility, and live API calls were outside this review. Before enabling a provider, verify those limits and its data-handling terms with synthetic inputs.
 

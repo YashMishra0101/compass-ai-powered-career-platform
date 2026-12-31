@@ -44,6 +44,9 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/CreateRoom"
+              },
+              "example": {
+                "title": "System Design Practice"
               }
             }
           }
@@ -54,6 +57,9 @@
             "headers": {
               "Cache-Control": {
                 "$ref": "#/components/headers/NoStore"
+              },
+              "Location": {
+                "$ref": "#/components/headers/Location"
               }
             },
             "content": {
@@ -77,7 +83,26 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Room"
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Room"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "const": "OPEN"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "id": "ba8a794b-65f0-4a75-8c1c-f1c10b30993e",
+                  "title": "System Design Practice",
+                  "status": "OPEN",
+                  "viewerRole": "HOST",
+                  "createdAt": "2026-12-31T09:00:00Z"
                 }
               }
             }
@@ -161,6 +186,21 @@
               }
             }
           },
+          "413": {
+            "description": "Request body exceeds the endpoint's size limit.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "415": {
             "description": "Unsupported request media type.",
             "headers": {
@@ -181,6 +221,9 @@
             "headers": {
               "Cache-Control": {
                 "$ref": "#/components/headers/NoStore"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
               }
             },
             "content": {
@@ -211,6 +254,9 @@
             "headers": {
               "Cache-Control": {
                 "$ref": "#/components/headers/NoStore"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
               }
             },
             "content": {
@@ -262,7 +308,34 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/RoomPage"
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/RoomPage"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "allOf": [
+                              {
+                                "$ref": "#/components/schemas/Room"
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "status": {
+                                    "const": "OPEN"
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  ]
                 }
               }
             }
@@ -391,7 +464,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Closing and closed rooms are readable by their host while the room record is retained."
       }
     },
     "/api/voice/rooms/{roomId}/join": {
@@ -481,7 +555,7 @@
             }
           },
           "409": {
-            "description": "Conflict with the current resource state or idempotency key.",
+            "description": "The room is not open or has reached capacity.",
             "headers": {
               "Cache-Control": {
                 "$ref": "#/components/headers/NoStore"
@@ -519,6 +593,9 @@
             "headers": {
               "Cache-Control": {
                 "$ref": "#/components/headers/NoStore"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
               }
             },
             "content": {
@@ -549,6 +626,9 @@
             "headers": {
               "Cache-Control": {
                 "$ref": "#/components/headers/NoStore"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
               }
             },
             "content": {
@@ -565,7 +645,7 @@
     "/api/voice/rooms/{roomId}/participants/{participantId}/mute": {
       "post": {
         "operationId": "muteVoiceParticipant",
-        "summary": "Have the host mute a participant's active microphone track",
+        "summary": "Have the host mute a participant’s active microphone tracks",
         "parameters": [
           {
             "name": "roomId",
@@ -584,7 +664,7 @@
               "type": "string",
               "format": "uuid"
             },
-            "description": "Server-derived participant identity exposed to users in the provider room."
+            "description": "The room-scoped opaque participant ID used by LiveKit."
           },
           {
             "name": "Origin",
@@ -599,7 +679,7 @@
         ],
         "responses": {
           "204": {
-            "description": "Microphone track muted, or already muted.",
+            "description": "The participant's active microphone tracks are muted, or no active microphone track needed muting.",
             "headers": {
               "Cache-Control": {
                 "$ref": "#/components/headers/NoStore"
@@ -667,7 +747,7 @@
             }
           },
           "409": {
-            "description": "Conflict with the current resource state or idempotency key.",
+            "description": "The room is closing or closed and cannot accept a mute request.",
             "headers": {
               "Cache-Control": {
                 "$ref": "#/components/headers/NoStore"
@@ -686,6 +766,9 @@
             "headers": {
               "Cache-Control": {
                 "$ref": "#/components/headers/NoStore"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
               }
             },
             "content": {
@@ -716,6 +799,9 @@
             "headers": {
               "Cache-Control": {
                 "$ref": "#/components/headers/NoStore"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
               }
             },
             "content": {
@@ -751,7 +837,7 @@
               "type": "string",
               "format": "uuid"
             },
-            "description": "Server-derived participant identity exposed to users in the provider room."
+            "description": "The room-scoped opaque participant ID used by LiveKit."
           },
           {
             "name": "Origin",
@@ -834,7 +920,7 @@
             }
           },
           "409": {
-            "description": "Conflict with the current resource state or idempotency key.",
+            "description": "The room is closing or closed and cannot accept a participant removal request.",
             "headers": {
               "Cache-Control": {
                 "$ref": "#/components/headers/NoStore"
@@ -853,6 +939,9 @@
             "headers": {
               "Cache-Control": {
                 "$ref": "#/components/headers/NoStore"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
               }
             },
             "content": {
@@ -883,6 +972,9 @@
             "headers": {
               "Cache-Control": {
                 "$ref": "#/components/headers/NoStore"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
               }
             },
             "content": {
@@ -893,7 +985,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Disconnect the participant and revoke their current cloud media access. A fresh join is subject to the usual access checks."
       }
     },
     "/api/voice/rooms/{roomId}/close": {
@@ -933,7 +1026,19 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Room"
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Room"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "const": "CLOSED"
+                        }
+                      }
+                    }
+                  ]
                 }
               }
             }
@@ -951,7 +1056,19 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Room"
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Room"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "const": "CLOSING"
+                        }
+                      }
+                    }
+                  ]
                 }
               }
             }
@@ -1016,26 +1133,14 @@
               }
             }
           },
-          "409": {
-            "description": "Conflict with the current resource state or idempotency key.",
-            "headers": {
-              "Cache-Control": {
-                "$ref": "#/components/headers/NoStore"
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
           "429": {
             "description": "Request limit exceeded.",
             "headers": {
               "Cache-Control": {
                 "$ref": "#/components/headers/NoStore"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
               }
             },
             "content": {
@@ -1066,6 +1171,9 @@
             "headers": {
               "Cache-Control": {
                 "$ref": "#/components/headers/NoStore"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
               }
             },
             "content": {
@@ -1097,10 +1205,18 @@
         }
       },
       "Location": {
-        "description": "Absolute or relative redirect or resource URI.",
+        "description": "Relative URI of the voice room.",
         "schema": {
           "type": "string",
           "format": "uri-reference"
+        },
+        "example": "/api/voice/rooms/ba8a794b-65f0-4a75-8c1c-f1c10b30993e"
+      },
+      "RetryAfter": {
+        "description": "Optional delay in seconds before making another request, when the server can estimate it.",
+        "schema": {
+          "type": "integer",
+          "minimum": 1
         }
       }
     },
@@ -1119,7 +1235,8 @@
           "code": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 80
+            "maxLength": 80,
+            "description": "An optional machine-readable error code. Use UNTRUSTED_ORIGIN for a rejected browser origin where that code applies."
           }
         }
       },

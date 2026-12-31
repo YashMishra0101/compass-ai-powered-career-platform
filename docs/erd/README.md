@@ -55,6 +55,6 @@ In the detailed diagrams, **PK** is a primary key that identifies a row, **FK** 
 - The current `User`, `GoogleAccount`, `Session`, `PasswordResetToken`, and `JobApplication` models provide the starting point. The overview shows their place in the future model.
 - The strategy calls for separate BullMQ workers backed by Redis. PostgreSQL would hold durable business state such as scans, research reservations, and results. API routing, caching, and provider fallback belong in architecture or workflow diagrams.
 - Research is limited to three successful runs per user per company, shared across applications. Resume scans have their own history. Voice scope retains host controls without adding a reporting or manual review workflow.
-- Proposed fields use logical types such as `datetime` and `json`. Exact types, indexes, migrations, and retention periods are implementation decisions. Suggested behavior checks are listed with each design.
+- Proposed fields use logical types such as `datetime` and `json`. Exact types, indexes, migrations, and retention periods are implementation decisions. Suggested behavior checks are listed with each design. The detailed views also call out proposed idempotency-key storage and the `AccountCleanupTask` record that survives user deletion.
 
 Start with the [current schema diagram](current-schema.md) to compare the proposal with the code. For additional context, see the [project requirements](../../README.md) and [AI provider notes](../ai-providers.md).

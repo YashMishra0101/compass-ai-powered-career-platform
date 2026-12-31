@@ -49,6 +49,27 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApplicationPage"
+                },
+                "example": {
+                  "items": [
+                    {
+                      "id": "ba8a794b-65f0-4a75-8c1c-f1c10b30993e",
+                      "companyName": "Example Company",
+                      "jobTitle": "Software Engineer",
+                      "status": "SAVED",
+                      "jobDescription": null,
+                      "jobPostingUrl": null,
+                      "expectedSalary": null,
+                      "jobType": null,
+                      "appliedOn": null,
+                      "currentInterviewRound": null,
+                      "nextInterviewOn": null,
+                      "notes": null,
+                      "createdAt": "2026-12-31T09:00:00Z",
+                      "updatedAt": "2026-12-31T09:00:00Z"
+                    }
+                  ],
+                  "nextCursor": null
                 }
               }
             }
@@ -98,7 +119,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Lists only the authenticated user's applications. Pass the returned nextCursor to request the next page. A null cursor marks the final page."
       },
       "post": {
         "operationId": "createJobApplication",
@@ -121,6 +143,10 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/CreateApplication"
+              },
+              "example": {
+                "companyName": "Example Company",
+                "jobTitle": "Software Engineer"
               }
             }
           }
@@ -137,6 +163,22 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Application"
+                },
+                "example": {
+                  "id": "ba8a794b-65f0-4a75-8c1c-f1c10b30993e",
+                  "companyName": "Example Company",
+                  "jobTitle": "Software Engineer",
+                  "status": "SAVED",
+                  "jobDescription": null,
+                  "jobPostingUrl": null,
+                  "expectedSalary": null,
+                  "jobType": null,
+                  "appliedOn": null,
+                  "currentInterviewRound": null,
+                  "nextInterviewOn": null,
+                  "notes": null,
+                  "createdAt": "2026-12-31T09:00:00Z",
+                  "updatedAt": "2026-12-31T09:00:00Z"
                 }
               }
             }
@@ -182,6 +224,10 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNTRUSTED_ORIGIN",
+                  "error": "Request origin is not allowed."
                 }
               }
             }
@@ -231,7 +277,8 @@
               }
             }
           }
-        }
+        },
+        "description": "The session supplies the owner. Only companyName and jobTitle are required. Omitted optional application fields are stored as null."
       }
     }
   },
@@ -496,12 +543,16 @@
             }
           },
           "nextCursor": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "minLength": 1,
-            "maxLength": 256
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         }
       },
@@ -513,7 +564,14 @@
         ],
         "properties": {
           "error": {
-            "type": "string"
+            "type": "string",
+            "minLength": 1
+          },
+          "code": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "description": "An optional machine-readable error code. Use UNTRUSTED_ORIGIN for a rejected browser origin where that code applies."
           }
         }
       }

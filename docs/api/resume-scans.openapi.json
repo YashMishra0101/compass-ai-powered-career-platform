@@ -52,7 +52,8 @@
                 }
               }
             }
-          }
+          },
+          "description": "Submit one PDF up to 4 MiB and 20 pages. The entire multipart request may be up to 4.25 MiB. Limits are proposed and must be verified on the deployed upload route."
         },
         "responses": {
           "200": {
@@ -87,6 +88,13 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ScanSummary"
+                },
+                "example": {
+                  "id": "ba8a794b-65f0-4a75-8c1c-f1c10b30993e",
+                  "status": "QUEUED",
+                  "createdAt": "2026-12-31T09:00:00Z",
+                  "completedAt": null,
+                  "failure": null
                 }
               }
             }
@@ -219,6 +227,9 @@
             "headers": {
               "Cache-Control": {
                 "$ref": "#/components/headers/NoStore"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
               }
             },
             "content": {
@@ -249,6 +260,9 @@
             "headers": {
               "Cache-Control": {
                 "$ref": "#/components/headers/NoStore"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
               }
             },
             "content": {
@@ -380,6 +394,56 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Scan"
+                },
+                "example": {
+                  "id": "ba8a794b-65f0-4a75-8c1c-f1c10b30993e",
+                  "status": "SUCCEEDED",
+                  "createdAt": "2026-12-31T09:00:00Z",
+                  "completedAt": "2026-12-31T09:00:18Z",
+                  "failure": null,
+                  "analysis": {
+                    "extractedProfile": {
+                      "name": "Example Candidate",
+                      "skills": ["TypeScript", "PostgreSQL"],
+                      "education": ["B.Tech in Computer Science"],
+                      "experience": ["Built REST APIs with Express and Prisma."],
+                      "internships": [],
+                      "projects": ["Compass career workspace"],
+                      "certifications": [],
+                      "achievements": []
+                    },
+                    "strengths": ["Clear backend stack alignment with practical database experience."],
+                    "improvements": [
+                      {
+                        "area": "Impact metrics",
+                        "recommendation": "Add measurable outcomes such as latency or error-rate improvements."
+                      }
+                    ],
+                    "matchAssessment": null,
+                    "searchQueries": {
+                      "jobSearch": [
+                        "\"TypeScript\" \"PostgreSQL\" software engineer",
+                        "\"Express\" \"Prisma\" backend developer jobs",
+                        "\"React\" \"TypeScript\" full stack developer",
+                        "\"Node.js\" junior software engineer remote",
+                        "\"PostgreSQL\" backend engineer entry level",
+                        "\"full stack\" \"TypeScript\" careers",
+                        "\"REST API\" \"Node.js\" developer openings",
+                        "\"React\" \"Node.js\" graduate software engineer"
+                      ],
+                      "interviewPreparation": [
+                        "Node.js Express PostgreSQL interview questions",
+                        "TypeScript REST API design interview guide",
+                        "Prisma indexing and transactions interview questions",
+                        "React state management interview checklist"
+                      ],
+                      "interviewExperiences": [
+                        "backend engineer interview experience Node.js",
+                        "full stack developer interview experience TypeScript",
+                        "entry level software engineer interview questions"
+                      ]
+                    }
+                  }
                 }
               }
             }
@@ -450,10 +514,18 @@
         }
       },
       "Location": {
-        "description": "Absolute or relative redirect or resource URI.",
+        "description": "Relative URI of the accepted resume scan.",
         "schema": {
           "type": "string",
           "format": "uri-reference"
+        },
+        "example": "/api/resume-scans/ba8a794b-65f0-4a75-8c1c-f1c10b30993e"
+      },
+      "RetryAfter": {
+        "description": "Optional delay in seconds before making another request, when the server can estimate it.",
+        "schema": {
+          "type": "integer",
+          "minimum": 1
         }
       }
     },
@@ -472,7 +544,8 @@
           "code": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 80
+            "maxLength": 80,
+            "description": "An optional machine-readable error code. Use UNTRUSTED_ORIGIN for a rejected browser origin where that code applies."
           }
         }
       },
@@ -487,12 +560,13 @@
             "type": "string",
             "format": "binary",
             "contentMediaType": "application/pdf",
-            "description": "PDF bytes. Enforce upload and processing limits on the server."
+            "description": "PDF contents, up to 4 MiB and 20 pages. Validate the actual bytes and document structure on the server."
           },
           "jobDescription": {
             "type": "string",
             "minLength": 1,
-            "description": "Optional target role description. Agree and document the input limit before implementing the upload endpoint."
+            "description": "Optional target role description, up to 20,000 characters (proposed limit pending final review).",
+            "maxLength": 20000
           }
         }
       },
@@ -553,7 +627,10 @@
                 "status": {
                   "const": "FAILED"
                 }
-              }
+              },
+              "required": [
+                "status"
+              ]
             },
             "then": {
               "properties": {
@@ -565,6 +642,36 @@
             "else": {
               "properties": {
                 "failure": {
+                  "type": "null"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "enum": [
+                    "SUCCEEDED",
+                    "FAILED"
+                  ]
+                }
+              },
+              "required": [
+                "status"
+              ]
+            },
+            "then": {
+              "properties": {
+                "completedAt": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "completedAt": {
                   "type": "null"
                 }
               }
@@ -662,7 +769,10 @@
                 "status": {
                   "const": "FAILED"
                 }
-              }
+              },
+              "required": [
+                "status"
+              ]
             },
             "then": {
               "properties": {
@@ -674,6 +784,36 @@
             "else": {
               "properties": {
                 "failure": {
+                  "type": "null"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "enum": [
+                    "SUCCEEDED",
+                    "FAILED"
+                  ]
+                }
+              },
+              "required": [
+                "status"
+              ]
+            },
+            "then": {
+              "properties": {
+                "completedAt": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "completedAt": {
                   "type": "null"
                 }
               }
@@ -744,7 +884,8 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "A match assessment when a job description was supplied. Otherwise null."
           },
           "searchQueries": {
             "$ref": "#/components/schemas/SearchQueries"
@@ -825,7 +966,8 @@
               "minLength": 1
             }
           }
-        }
+        },
+        "description": "Approved profile fields extracted from the resume. Excludes contact email, phone numbers, and personal links."
       },
       "Improvement": {
         "type": "object",

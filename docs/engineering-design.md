@@ -2,7 +2,7 @@
 
 [Project README](../README.md) · [ER diagrams](erd/README.md) · [AI provider notes](ai-providers.md) · [Feature designs and API contracts](feature-designs/README.md)
 
-[Architecture](#architecture-and-responsibilities) · [Security](#security-and-privacy) · [Reliability](#reliability-and-scalability) · [Observability](#logging-tracing-and-monitoring) · [Testing and delivery](#testing-and-delivery) · [Schema and API decisions](#decisions-before-schema-and-api-design)
+[Architecture](#architecture-and-responsibilities) · [Security](#security-and-privacy) · [Reliability](#reliability-and-scalability) · [Observability](#logging-tracing-and-monitoring) · [Testing and delivery](#testing-and-delivery) · [Schema and API decisions](#implementation-readiness)
 
 ## Scope and status
 
@@ -85,7 +85,7 @@ The [research model](erd/job-tracker-and-company-research.md), [resume model](er
 | **Database queries** | Start with indexed, paginated owner-scoped queries. Aggregate dashboard data in PostgreSQL and measure query performance before expanding indexes. |
 | **Worker capacity** | Bound concurrency and queue admission. Keep Job Tracker available when AI providers are unavailable. |
 | **Redis caching** | Add caching where read patterns justify it. Define who can read cached data, when it expires, and what invalidates it. |
-| **Queue operations** | Verify persistence, no-eviction configuration, private connectivity, worker alerts, and graceful shutdown before deploying workers. |
+| **Queue operations** | Use persistent Redis with `noeviction` for BullMQ. Keep caches that need an eviction policy on a separate instance. Verify private connectivity, queue-age alerts, backlog recovery, and graceful shutdown before deploying workers. |
 
 For operational configuration, see the [BullMQ production guide](https://docs.bullmq.io/guide/going-to-production).
 
@@ -134,6 +134,7 @@ Use synthetic test data and stub external AI calls in CI. Exercise worker failur
 | **Gitleaks** | Evaluate for additional secret scanning when needed. |
 | **Trivy** | Evaluate container scanning when container builds are ready. |
 | **Prisma migrations** | Review and apply database changes before release. |
+| **42Crunch** | Review OpenAPI contracts for security before implementing sensitive endpoints. |
 
 ### Deployment targets and checks
 
@@ -144,26 +145,33 @@ Use synthetic test data and stub external AI calls in CI. Exercise worker failur
 | **Neon** | Managed PostgreSQL. |
 | **Worker host and Redis** | Hosting and configuration are open. Verify cost, connectivity, persistence, readiness, and shutdown behavior before deploying workers. |
 
-Verify deployments with smoke checks, monitored rollout, and a rollback plan compatible with the database changes. [Render service tiers](https://render.com/docs/free)
+Before deploying the first authenticated workflow, verify the following in a staging environment.
+
+- **Render API.** Configure Express to listen on `0.0.0.0` and use the supplied `PORT`. The current local server binds to `localhost`. Verify the production environment, the configured frontend `APP_ORIGIN`, and the trusted proxy path before relying on forwarded client addresses for logs or rate limits. [Render port binding](https://render.com/docs/web-services#port-binding)
+- **Browser routing.** Use the Vite `/api` proxy for local development and evaluate an external Vercel rewrite for the deployment. Verify that the deployed login and application requests carry the intended `Origin`, `Cookie`, `Set-Cookie`, and `Cache-Control: no-store` headers. Test the actual upload route's body and timeout limits before choosing the production PDF cap. [Vercel external rewrites](https://vercel.com/docs/routing/rewrites#external-rewrites) · [Vercel platform limits](https://vercel.com/docs/limits)
+- **Runtime and database.** Use the documented Node.js 24 LTS baseline. Verify development, type checks, build, production start, and migration replay from the correct workspace directory. Confirm the server build and type check use the intended TypeScript compiler and that the development code supports Node's native type stripping. Configure a bounded database readiness check separately from `/health` liveness.
+- **Operations.** Confirm sensitive headers and request bodies stay out of logs. Verify that incident traces link API and worker events using trusted trace metadata. Run formatting, lint, type checks, tests, builds, and reviewed migrations in CI before deployment. The root formatting commands currently cover `client/src` and `server/src`. Include workspace configuration files in CI formatting coverage where appropriate. Smoke-test with synthetic accounts and keep a rollback plan compatible with the database change.
+
+Check worker availability and Redis persistence against the selected hosting tier. On Render's public free tier, web services spin down after 15 minutes of inactivity, background workers require a paid plan, and free Key Value (Redis) instances are in-memory only — so a durable BullMQ worker setup needs persistent Redis with `noeviction` and an always-on worker host (or a recovery plan for development). [Render service tiers](https://render.com/docs/free)
 
 Confirm the free-only production fallback chain and actual provider entitlements before deploying AI workers. The [provider notes](ai-providers.md) record the current plan and eligibility gaps.
 
-## Decisions before schema and API design
+## Implementation readiness
 
 ### First milestone — authenticated application save and list
 
-- Define how the API validates the session and derives the application owner. Verify cookie and origin behavior in the intended browser/API topology.
-- Confirm required fields, status defaults, stable sorting, pagination, and the index that supports the owner-scoped list.
-- Decide how account deletion handles applications. The [current schema](erd/current-schema.md) restricts user deletion while application rows exist.
-- Define create and list requests, responses, and error cases with **OpenAPI**. Use the planned **42Crunch** tooling to review the contract.
-- Verify that a signed-in user can save and list their applications, unauthenticated requests are rejected, and another user's applications stay private.
+- Wire the Vite `/api` proxy and make the API validate the session. Replace the configured development owner with the identity from that session.
+- Add nullable application fields and the owner/creation time/ID index in a reviewed migration. Preserve existing rows and the `SAVED` default.
+- Implement create and cursor-based list using the [Job Tracker API contract](api/job-applications.openapi.json) and its request and response examples.
+- Verify that a signed-in user can save and list their applications, unauthenticated requests are rejected, and another user's applications stay private. Follow the [save-and-list design](feature-designs/job-tracker-save-list.md) for the exact scope.
 
 ### Later milestone decisions
 
 | Milestone | Decisions to resolve before its schema or contract |
 | --- | --- |
-| **AI Company Research** | Resolve company identities, map existing company names, and define what happens when identities merge. Set quota, report finalization, and outbox recovery rules. Verify per-user and global budgets against provider limits. |
+| **Accounts and profile** | Decide how deletion handles the current restrictive application foreign key, how durable cleanup survives account removal, and how password recovery and sign-in verification are handled. |
+| **AI Company Research** | Resolve company identities, map existing company names, and define what happens when identities merge. Set operational retry, recovery, and rate limits and confirm provider budgets. |
 | **AI Resume Analyzer** | Decide how temporary input reaches a worker, which analysis data is retained, when each copy is deleted, and what provider terms permit. |
-| **Voice Community** | Decide if membership needs durable rows, define removal and rejoin behavior, and determine who closes rooms when a host deletes their account. |
+| **Voice Community** | Verify the proposed disconnect and fresh-join policy with LiveKit. Confirm whether the application needs persistent membership and how a departing host's rooms are closed. |
 
 Update the [proposed ER diagrams](erd/README.md) as these decisions change relationships, constraints, or record lifecycles.

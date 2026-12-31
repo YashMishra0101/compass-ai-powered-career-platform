@@ -28,7 +28,7 @@ erDiagram
         string jobType "optional"
         string jobPostingUrl "optional"
         text jobDescription "optional"
-        string expectedSalary "optional, representation open"
+        string expectedSalary "optional display text"
         text notes "optional"
         datetime createdAt
         datetime updatedAt
@@ -51,7 +51,7 @@ erDiagram
         string roleAtRequest
         enum status
         datetime requestedAt
-        datetime finishedAt "optional"
+        datetime finishedAt "set on success or failure"
         string failureCode "optional"
     }
     CompanyResearchReport {
@@ -78,10 +78,10 @@ erDiagram
 
 ## Quota and retries
 
-Use a unique constraint on the **pair** `(userId, companyId)` for the allowance. Reserving a slot and persisting its run must be atomic. Check that reserved plus successful runs is below three before admitting work. On success, save one report with its sources and convert the reservation to a successful run in the same transaction. On terminal failure, release the slot once. Transient retries and provider fallbacks stay inside the same run. The unique report-to-run link gives the database a way to reject duplicate reports.
+Use a unique constraint on the **pair** `(userId, companyId)` for the allowance. Add a database check that both counters are nonnegative and their sum is at most three. Reserving a slot and persisting its run must be atomic. Check that reserved plus successful runs is below three before admitting work. On success, save one report with its sources and convert the reservation to a successful run in the same transaction. On terminal failure, release the slot once. Transient retries and provider fallbacks stay inside the same run. The unique report-to-run link gives the database a way to reject duplicate reports.
 
 The ER diagram shows cardinality. It cannot by itself enforce same-owner context, require citations at completion, or enforce the reservation lifecycle. The proposed write transactions and database constraints must preserve those rules. Per-user and global limits were also discussed. Their values and how provider credit is tracked are open.
 
-The API maps stored role, request time, and finish time to `role`, `createdAt`, and `completedAt`. The proposed nullable failure code supports the public failure summary. Admission also needs persistent deduplication state for the idempotency key. Its exact storage and retention are open.
+The API maps stored role, request time, and finish time to `role`, `createdAt`, and `completedAt`. The proposed nullable failure code supports the public failure summary. Admission also needs persistent deduplication state for the idempotency key. Scope it to the user and research submission, record a fingerprint of the application and request, and link it to the accepted run. Persist it within the admission transaction. Resolve replay and expiry before accepting new work. Retention and the recovery timeout remain design decisions.
 
 **Verify during implementation.** Try two applications at the same employer and two concurrent requests for the final slot. Check that a retry creates at most one report, a failed run releases its reservation, and another user cannot read any of the results. Check list and dashboard query patterns before selecting indexes.

@@ -17,16 +17,16 @@
 
 ## Request and worker flow
 
-1. **Accept.** The API verifies application ownership, resolves the company, and uses a transaction to reserve a run, persist its status, and record dispatch intent. If the quota is exhausted, the API returns a conflict without starting provider work.
-2. **Dispatch and retrieve.** The outbox dispatcher sends the run to BullMQ. The worker uses the planned search chain to find public evidence. Keep private notes and other unnecessary application data out of search queries.
-3. **Generate and validate.** Pass the selected evidence and URLs to the report model. Validate structured output and citations. Show insufficient evidence for unsupported sections, such as salary, instead of supplying an estimate without sources. The report covers company overview, culture, salary, interviews, recent updates, and a summary. [Planned AI and search providers](../ai-providers.md)
+1. **Accept.** The API verifies application ownership, resolves the company, and uses a transaction to reserve a run, persist its status, and record dispatch intent. Return `409` without starting provider work if quota is exhausted or the employer identity cannot be resolved.
+2. **Dispatch and retrieve.** The outbox dispatcher sends the run to BullMQ. The worker uses the planned search chain to find public evidence. Send only the public company and role terms needed for retrieval. Start with evidence supplied by the search APIs. If Compass later fetches pages directly, restrict egress to public HTTPS destinations, verify redirects against that restriction, and bound response size and time.
+3. **Generate and validate.** Pass the selected evidence and URLs to the report model. Validate structured output before counting a run. A saved report must have at least one supported section with a citation. Source IDs must be unique within the report, and every citation must refer to one of those IDs. Mark unsupported sections, such as salary, as insufficient evidence. A report with no supported findings fails and releases its reservation. The report covers company overview, culture, salary, interviews, recent updates, and a summary. [Planned AI and search providers](../ai-providers.md)
 4. **Finalize.** Save the report and sources and convert the reservation into one successful run in a single transaction. If no sources are found or the run reaches terminal failure, release the reservation once. Retries and fallback attempts reuse the same run. [Outbox model](../erd/background-jobs.md)
 
 ## API behavior and boundaries
 
-- **Submission.** Return the run ID and status URI when work is durably accepted. A client retry with the same idempotency key and input returns the original run. Reusing the key with different input returns a conflict. The deduplication record and run admission must be consistent under simultaneous submissions.
-- **History.** From an application, show the company allowance and shared history. Also provide owned run history independent of the original application, so deleting that application does not erase history or reset the allowance.
-- **State.** Expose queued, processing, succeeded, or failed. Only a succeeded run has a report. Keep private application context and report data accessible to their owner.
+- **Submission.** Return the run ID and status URI when work is durably accepted. After checking ownership, a client retry with the same idempotency key and input returns the original run without reserving another slot, even if the allowance is now full. Reusing the key with different input returns a conflict. The deduplication record and run admission must be consistent under simultaneous submissions.
+- **History.** From an application, show the company allowance and shared history. For an owned application whose company is unresolved, return `409 COMPANY_IDENTITY_UNRESOLVED` so the UI can explain why history is unavailable. Also provide owned run history independent of the original application, so deleting that application preserves research history and quota.
+- **State.** Expose queued, processing, succeeded, or failed. Only a succeeded run has a report. A succeeded or failed run has a completion timestamp. For queued or processing work, the completion timestamp is null. Compute available runs from the same database snapshot as the reserved and successful counts. Keep private application context and report data accessible to their owner.
 
 ## Verification and open decisions
 

@@ -2,35 +2,29 @@
 
 # Compass
 
-A career workspace for tracking job applications, researching companies, and reviewing resumes.
+**An AI-powered career workspace for job seekers — scan resumes with AI, track job applications, and research companies with cited sources.**
 
-[![Status: In Development](https://img.shields.io/badge/Status-In%20Development-D97706?style=flat-square)](#project-status)
+![Status: In Development](https://img.shields.io/badge/Status-In%20Development-D97706?style=flat-square)
 [![License: MIT](https://img.shields.io/badge/License-MIT-2563EB?style=flat-square)](LICENSE)
 [![Docs: Feature Designs](https://img.shields.io/badge/Docs-Feature%20Designs-0F766E?style=flat-square)](docs/feature-designs/README.md)
 
-[Overview](#overview) · [Tech Stack](#tech-stack-hosting--observability) · [Features](#features) · [Architecture](#architecture) · [Feature Designs](docs/feature-designs/README.md) · [Getting Started](#getting-started) · [License & Attribution](#license--attribution)
+[Tech Stack](#tech-stack) · [Features](#features) · [Architecture](#architecture) · [Getting Started](#getting-started) · [Documentation](#documentation) · [License](#license--attribution)
 
 </div>
 
-## Overview
+---
 
-Compass is a full-stack project for job seekers. I’m building it as my main portfolio project while looking for a software developer role.
+Compass helps job seekers stay organized from their first saved job to the final offer. I’m building it as my main full-stack portfolio project while targeting software developer roles.
 
-### Project status
+It combines **AI PDF resume scanning**, a job application tracker with **cited AI company research**, and planned **real-time voice rooms** where job seekers can connect and prepare for interviews.
 
-| Stage | Scope |
-| --- | --- |
-| **In the repository today** | A starter React client, Express API, Prisma models and migrations, email registration and sign-in, a basic health endpoint, and development-only application creation. |
-| **First release in design** | Shared account features, Job Tracker with AI Company Research, and AI Resume Analyzer. |
-| **Later release** | Career Community and real-time voice rooms. |
+Right now, the repository includes the starter frontend and backend, database setup and migrations, email sign-up and sign-in, and a development-only route for saving applications. The authenticated Job Tracker save-and-list flow is the next implementation milestone. The remaining features and AI workers are planned.
 
-## Tech Stack, Hosting & Observability
+---
 
-The badges cover the existing workspace foundation and the planned release stack. The table shows which parts are planned.
+## Tech Stack
 
 <div align="center">
-
-<!-- Frontend & Validation -->
 
 ![pnpm](https://img.shields.io/badge/pnpm-222222?style=for-the-badge&logo=pnpm&logoColor=F69220)
 ![Vite](https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white)
@@ -43,8 +37,6 @@ The badges cover the existing workspace foundation and the planned release stack
 ![TanStack Query](https://img.shields.io/badge/TanStack%20Query-FF4154?style=for-the-badge&logo=reactquery&logoColor=white)
 ![Zod](https://img.shields.io/badge/Zod-3E67B1?style=for-the-badge&logo=zod&logoColor=white)
 
-<!-- Backend, Database & Background Jobs -->
-
 ![Node.js](https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)
 ![Express](https://img.shields.io/badge/Express-222222?style=for-the-badge&logo=express&logoColor=white)
 ![Prisma 7](https://img.shields.io/badge/Prisma%207-2D3748?style=for-the-badge&logo=prisma&logoColor=white)
@@ -53,308 +45,292 @@ The badges cover the existing workspace foundation and the planned release stack
 ![Redis](https://img.shields.io/badge/Redis-DC382D?style=for-the-badge&logo=redis&logoColor=white)
 ![BullMQ](https://img.shields.io/badge/BullMQ-991B1B?style=for-the-badge)
 
-<!-- Testing -->
-
 ![Vitest](https://img.shields.io/badge/Vitest-344530?style=for-the-badge&logo=vitest&logoColor=FCC72B)
 ![React Testing Library](https://img.shields.io/badge/React%20Testing%20Library-B91C1C?style=for-the-badge&logo=testinglibrary&logoColor=white)
 ![SuperTest](https://img.shields.io/badge/SuperTest-334155?style=for-the-badge)
 ![Playwright](https://img.shields.io/badge/Playwright-166534?style=for-the-badge)
 ![Grafana k6](https://img.shields.io/badge/Grafana%20k6-5944B3?style=for-the-badge&logo=k6&logoColor=white)
-
-<!-- DevOps -->
 ![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)
 ![GitHub Actions](https://img.shields.io/badge/GitHub%20Actions-2088FF?style=for-the-badge&logo=githubactions&logoColor=white)
-
-<!-- Hosting & Voice -->
 
 ![Vercel](https://img.shields.io/badge/Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)
 ![Render](https://img.shields.io/badge/Render-3730A3?style=for-the-badge&logo=render&logoColor=white)
 ![LiveKit](https://img.shields.io/badge/LiveKit-4C1D95?style=for-the-badge)
-
-<!-- Observability -->
-
 ![Pino](https://img.shields.io/badge/Pino-566C26?style=for-the-badge&logo=pino&logoColor=white)
 ![Sentry](https://img.shields.io/badge/Sentry-362D59?style=for-the-badge&logo=sentry&logoColor=white)
 ![UptimeRobot](https://img.shields.io/badge/UptimeRobot-047857?style=for-the-badge&logo=uptimerobot&logoColor=white)
 
 </div>
 
-| Area | In the workspace today | Planned for release |
-| --- | --- | --- |
-| **Frontend** | React 19, React Router, TypeScript, Vite, Tailwind CSS | shadcn/ui, TanStack Query for server state, Zustand for shared client state |
-| **Backend** | Node.js, Express, TypeScript, Argon2id for email accounts | Zod validation, Google OIDC, and protected application APIs |
-| **Data and jobs** | Prisma 7, PostgreSQL schema and migrations, Neon adapter | BullMQ workers and Redis for queues, rate limiting, and selected caching |
-| **AI Resume Analyzer** | — | GPT-OSS 120B on Groq, with proposed Qwen 3.8 27B and Gemma 4 26B fallbacks |
-| **AI Company Research** | — | Tavily → Exa → Serper for search. GPT-OSS 120B with proposed Gemini 3.8 Flash and Gemma 4 26B fallbacks for report generation |
-| **Tooling and delivery** | pnpm, ESLint, Prettier | Docker, Docker Compose, and GitHub Actions |
-| **Hosting and operations** | — | Vercel frontend, Render API, Neon database, Pino and Pino HTTP logs, Sentry errors and tracing, UptimeRobot checks |
-| **Voice community** | — | LiveKit Cloud and WebRTC in a later release |
+| Layer | Technologies |
+| :--- | :--- |
+| **Frontend** | React 19, React Router, TypeScript, Vite, Tailwind CSS, shadcn/ui, TanStack Query, Zustand |
+| **Backend** | Node.js, Express 5, TypeScript, Argon2id, Zod, Google OIDC |
+| **Data & jobs** | PostgreSQL (Neon), Prisma 7, Neon adapter, Redis, BullMQ |
+| **AI & search** | Resume: GPT-OSS 120B (Groq), Qwen 3.8 27B (Preview), Gemma 4 26B (Cloudflare). Research: Tavily → Exa → Serper; GPT-OSS 120B, Gemini 3.8 Flash, Gemma 4 26B. |
+| **Testing** | Vitest, React Testing Library, SuperTest, Playwright, Grafana k6 |
+| **DevOps & hosting** | pnpm, ESLint, Prettier, Docker, Docker Compose, GitHub Actions, Vercel (UI), Render (API), Neon (DB), Pino, Sentry, UptimeRobot |
+| **Voice *(later)*** | LiveKit Cloud & WebRTC |
 
-### Testing tools
+The AI and search setup is planned around free tiers where the limits and privacy terms fit. The planned Gemini free-tier fallback is limited to selected public company-research material. Groq lists Qwen as a preview model, and final hosting choices and account limits still need confirmation before launch. See [`docs/ai-providers.md`](docs/ai-providers.md).
 
-| Planned tool | What it tests |
-| --- | --- |
-| **Vitest** | Unit and integration behavior in the frontend and backend. |
-| **React Testing Library** | What users can see and do in React components, such as submitting an application form. |
-| **SuperTest** | Express endpoints, response codes, and owner-scoped API behavior. |
-| **Playwright** | End-to-end browser flows, such as signing in and finding a saved application. |
-| **Grafana k6** | Request latency and errors under concurrent load. |
-
-The AI and search plan targets free API tiers where quotas and privacy terms fit. Groq lists Qwen as Preview, and Cloudflare lists the selected Gemma fallback on Workers Free within its daily allowance. Production fallback availability, worker hosting, Redis cost, and account-level provider limits still need validation.
-
-You can read more about the planned setup in [`docs/ai-providers.md`](docs/ai-providers.md).
+---
 
 ## Features
 
-The workflows below describe the planned user experience. See [Project status](#project-status) for the current implementation.
+These features describe the planned Compass experience from start to finish.
 
 ### 01 / AI Resume Analyzer
 
-Upload a PDF resume and receive structured, actionable feedback, with or without a target job description.
+Upload a PDF resume and get clear, AI-powered feedback — with or without a target job description.
 
-| Section                                | What You Get                                                                                                                                                                       |
-| :------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Resume Extraction                      | Extract available personal and professional information, including education, skills, experience, internships, projects, certifications, and achievements.                         |
-| Match Analysis                         | When a job description is provided, receive a Strong / Partial / Weak match assessment, relevant strengths, missing keywords, and role-specific gaps.                              |
-| Key Strengths                          | Clear explanations of the strengths identified in the resume.                                                                                                                      |
-| Areas for Improvement                  | Specific, actionable recommendations grounded in credible guidance.                                                                                                                |
-| Advanced Search Queries (Google Dorks) | 15 targeted search queries: 8 for job searches, 4 for interview preparation, and 3 for interview experiences. Users can view and copy these queries to perform their own searches. |
-| Analysis History                       | Every scan is saved separately with its timestamp, extracted information, and complete feedback. New scans never overwrite previous results.                                       |
-| Works Without a Job Description        | Analyze a resume independently, without supplying a target job description.                                                                                                        |
+```mermaid
+%%{init: {"theme":"base","htmlLabels":false,"themeVariables":{"fontFamily":"Arial, sans-serif","fontSize":"17px","lineColor":"#7185A3","textColor":"#142640","primaryTextColor":"#142640"},"flowchart":{"htmlLabels":false,"useMaxWidth":true,"nodeSpacing":18,"rankSpacing":24,"padding":8,"diagramPadding":7,"curve":"linear","subGraphTitleMargin":{"top":5,"bottom":9}}}}%%
+flowchart TB
+    upload("📄 Upload PDF"):::input --> check("🔒 Validate upload"):::api
+    check --> queued("📬 Queue scan"):::proc
+    check --> reject("⛔ Reject upload"):::fail
+    queued --> analyze("⚙️ Analyze resume"):::proc
+    analyze --> result("✅ Private feedback"):::ok
+    analyze --> failed("⚠️ Scan failed"):::fail
 
-**What are Google Dorks?** Advanced Google search queries using operators such as `site:`, `"exact phrase"`, and `after:` to find relevant opportunities and interview resources. Compass generates targeted queries based on the resume and any supplied job description.
+    classDef input fill:#DBEAFE,stroke:#4070B4,color:#112B52,stroke-width:1.5px;
+    classDef api fill:#EDE9FE,stroke:#7752B1,color:#30205A,stroke-width:1.5px;
+    classDef proc fill:#DDF4FE,stroke:#27799A,color:#0C3D56,stroke-width:1.5px;
+    classDef ok fill:#DCFCE7,stroke:#3A8658,color:#173E29,stroke-width:1.5px;
+    classDef fail fill:#FFE4E6,stroke:#B15462,color:#57232B,stroke-width:1.5px;
+```
 
-See the [Resume Analyzer design](docs/feature-designs/resume-analyzer.md) for upload validation, private scan history, and temporary file cleanup. The model fallback plan is in the [AI provider notes](docs/ai-providers.md).
+| Output | Details |
+| :--- | :--- |
+| **Extracted profile** | Pulls out your education, skills, work experience, internships, projects, certifications, and achievements. Personal contact details (like email and phone number) are left out of the saved profile for privacy. |
+| **Job match check** *(optional)* | When you paste a job description, you get a `Strong`, `Partial`, or `Weak` match rating, matching strengths, missing keywords, and key gaps for that role. If you skip it, this section stays empty. |
+| **Strengths & improvements** | Highlights what already stands out on your resume, along with practical suggestions to make it stronger. |
+| **15 smart search queries (Google Dorks)** | Generates 8 job search, 4 interview prep, and 3 interview experience queries using Google search shortcuts like `site:`, `"exact phrase"`, and `after:` — ready to copy and run yourself. |
+| **Saved scan history** | Every scan is saved as its own entry with a date and time, so running a new scan never overwrites older results. |
 
-### 02 / Job Application Tracker & AI Company Research
+Design: [Resume Analyzer](docs/feature-designs/resume-analyzer.md) · Contract: [Resume Scans API](docs/api/resume-scans.openapi.json) · Models: [AI Provider Notes](docs/ai-providers.md)
 
-A centralized workspace for tracking applications from the moment an opportunity is saved to its final outcome.
+---
 
-| Capability                | Description                                                                           |
-| :------------------------ | :------------------------------------------------------------------------------------ |
-| Application management    | Create, view, update, and delete application records.                                 |
-| Search, filters & sorting | Find records by company or role; filter by status and date; sort results.             |
-| Interview tracking        | Record the current interview round and upcoming interview date.                       |
-| Dashboard & analytics     | View status counts, application trends, upcoming interviews, and recent applications. |
-| AI company research       | Research the employer directly from its application record.                           |
+### 02 / Job Tracker & AI Company Research
+
+Keep every job application in one private workspace and run AI company research straight from a saved job — without re-entering the company or role.
+
+```mermaid
+%%{init: {"theme":"base","htmlLabels":false,"themeVariables":{"fontFamily":"Arial, sans-serif","fontSize":"17px","lineColor":"#7185A3","textColor":"#142640","primaryTextColor":"#142640"},"flowchart":{"htmlLabels":false,"useMaxWidth":true,"nodeSpacing":18,"rankSpacing":24,"padding":8,"diagramPadding":7,"curve":"linear","subGraphTitleMargin":{"top":5,"bottom":9}}}}%%
+flowchart TB
+    save("📝 Save application"):::input --> list("🔒 My applications"):::store
+    list -.-> research("🔎 Start research"):::api
+    research --> quota("🎟️ Reserve a slot"):::proc
+    quota --> worker("⚙️ Search & cite"):::proc
+    worker --> report("✅ Save report"):::ok
+    worker --> release("↩️ Release slot"):::fail
+
+    classDef input fill:#DBEAFE,stroke:#4070B4,color:#112B52,stroke-width:1.5px;
+    classDef api fill:#EDE9FE,stroke:#7752B1,color:#30205A,stroke-width:1.5px;
+    classDef store fill:#CCFBF1,stroke:#16847A,color:#133D36,stroke-width:1.5px;
+    classDef proc fill:#DDF4FE,stroke:#27799A,color:#0C3D56,stroke-width:1.5px;
+    classDef ok fill:#DCFCE7,stroke:#3A8658,color:#173E29,stroke-width:1.5px;
+    classDef fail fill:#FFE4E6,stroke:#B15462,color:#57232B,stroke-width:1.5px;
+```
+
+| Job Tracker capability | Scope |
+| :--- | :--- |
+| **Application management** | Save, view, edit, and delete your job applications. *(First milestone: sign in, save applications, and browse your own list.)* |
+| **Search, filters & sorting** | Quickly find jobs by company or role, filter by status or date, and sort the list how you like. |
+| **Interviews & overview** | Track your current interview round and upcoming interview date, plus status totals, trends, and recent applications. |
 
 <details>
-
 <summary><strong>Application record fields</strong></summary>
 
-| Required         | Optional                                     |
-| :--------------- | :------------------------------------------- |
-| Company name     | Job description                              |
-| Job title / role | Job posting URL                              |
-|                  | Expected salary, job type                    |
-|                  | Application date, current application status |
-|                  | Current interview round, next interview date |
-|                  | Personal notes                               |
+| Required | Optional |
+| :--- | :--- |
+| Company name | Job description, job posting URL |
+| Job title / role | Expected salary, job type |
+| | Application date, current application status (defaults to `Saved`) |
+| | Current interview round, next interview date, personal notes |
 
-Only the company name and role are required to create a record. Additional details can be added later.
+Only the company name and job title are required to save an application. You can fill in the rest anytime.
 
 </details>
 
-#### Application Status Model
+#### Application Statuses
 
-The dashboard aggregates **nine application statuses**. AI Company Research is available after saving an application, regardless of its status.
+Saved · Applied · Assessment · Interview · Offer Received · Rejected · On Hold · No Response · Withdrawn
 
-| Status         | Icon |
-| :------------- | :--: |
-| Saved          |  🔖  |
-| Applied        |  📝  |
-| Assessment     |  🧪  |
-| Interview      |  📞  |
-| Offer Received |  ✅  |
-| Rejected       |  ❌  |
-| On Hold        |  ⏸️  |
-| No Response    |  ⏳  |
-| Withdrawn      |  🚫  |
+#### AI Company Research report areas
 
-Users can update the status as their application changes. AI Company Research is available for any saved application, regardless of status.
+| Section | Intended output |
+| :--- | :--- |
+| **Company overview** | What the company does, its industry, and its main products or services |
+| **Culture & employee reviews** | What employees report about work-life balance, environment, and mixed viewpoints |
+| **Salary insights** | Estimated pay by role, experience, and location when reliable sources support it |
+| **Interview insights** | Common interview rounds and what past candidates experienced |
+| **Recent updates** | Relevant news, hiring trends, and layoffs backed by recent sources |
+| **Research summary** | Short takeaways with source links and publication dates when available |
 
-#### AI Company Research
+When reliable sources aren’t available for a section, Compass says there isn’t enough evidence instead of making things up.
 
-Each saved job application includes a **Research Company with AI** button. Research is integrated into the application record and is independent of its current status. The backend uses the existing company, role, and any available relevant context, so users do not have to re-enter the same details.
+Designs: [Job Tracker Save & List](docs/feature-designs/job-tracker-save-list.md) · [AI Company Research](docs/feature-designs/company-research.md)  
+Contracts: [Applications API](docs/api/job-applications.openapi.json) · [Company Research API](docs/api/company-research.openapi.json)
 
-| Research area              | Intended output                                                                                  |
-| :------------------------- | :----------------------------------------------------------------------------------------------- |
-| Company overview           | Business, industry, and core activities                                                          |
-| Culture & employee reviews | Reported workplace experience, work-life balance, and varied perspectives                        |
-| Salary insights            | Estimated compensation by role, experience, and location where reliable information is available |
-| Interview insights         | Commonly reported interview stages and candidate experiences                                     |
-| Recent updates             | Relevant news, hiring trends, and layoffs where supported by current sources                     |
-| Research summary           | Concise findings with source links and publication dates where available                         |
+---
 
-Each user can complete up to **three research runs per company** (one initial run and two rescans). Multiple applications at the same company share that allowance. Each successful report is saved separately in research history.
+### 03 / Career Community & Voice Rooms *(later release)*
 
-See the [Company Research design](docs/feature-designs/company-research.md) for quota reservation, public-source retrieval, and citation checks.
+Signed-in users will be able to create and join live audio rooms to share experiences, talk through interviews, and learn from peers. Host controls are checked on the server and enforced by LiveKit — not just hidden on screen.
 
-### 03 / Career Community & Voice Rooms
+```mermaid
+%%{init: {"theme":"base","htmlLabels":false,"themeVariables":{"fontFamily":"Arial, sans-serif","fontSize":"17px","lineColor":"#7185A3","textColor":"#142640","primaryTextColor":"#142640"},"flowchart":{"htmlLabels":false,"useMaxWidth":true,"nodeSpacing":18,"rankSpacing":24,"padding":8,"diagramPadding":7,"curve":"linear","subGraphTitleMargin":{"top":5,"bottom":9}}}}%%
+flowchart LR
+    join("🎧 Join room"):::input --> grant("🔑 Room grant"):::api
+    host("🛡️ Host action"):::input --> auth("🔒 Check host"):::api
+    grant --> room("🎙️ LiveKit"):::later
+    auth --> room
+    linkStyle 0,2 stroke:#168C81,stroke-width:2px
+    linkStyle 1,3 stroke:#A87726,stroke-width:2px
 
-Authenticated users can create and join real-time audio rooms to exchange experiences, discuss interviews, and connect with peers.
+    classDef input fill:#DBEAFE,stroke:#4070B4,color:#112B52,stroke-width:1.5px;
+    classDef api fill:#EDE9FE,stroke:#7752B1,color:#30205A,stroke-width:1.5px;
+    classDef later fill:#F1ECFE,stroke:#8269AC,color:#392758,stroke-width:1.5px;
+```
 
-| Capability                        | Participant | Host |
-| :-------------------------------- | :---------: | :--: |
-| Discover and join available rooms |      ✓      |  ✓   |
-| View participant list and count   |      ✓      |  ✓   |
-| Speak and control own microphone  |      ✓      |  ✓   |
-| Leave the room                    |      ✓      |  ✓   |
-| Mute another participant          |      —      |  ✓   |
-| Remove a participant              |      —      |  ✓   |
-| Close the room                    |      —      |  ✓   |
+The teal path shows a member obtaining a short-lived room grant and connecting to LiveKit for WebRTC audio. The amber path shows Express authorizing host actions before calling LiveKit. Closing stops new grants. A disconnected participant can request a fresh grant while the room remains open and normal access checks pass.
 
-The user who creates a room becomes its host. Rooms have a user-defined title. Host actions must be authorized on the backend and enforced by the voice infrastructure, not merely hidden in the interface.
+| Capability | Participant | Host |
+| :--- | :---: | :---: |
+| Discover and join open rooms, see who is inside | ✓ | ✓ |
+| Speak, mute your own mic, and leave the room | ✓ | ✓ |
+| Mute another person, remove someone, or close the room | — | ✓ |
 
-See the [Voice Rooms design](docs/feature-designs/voice-rooms.md) for LiveKit room grants, host permissions, and room closure.
+Design: [Voice Rooms](docs/feature-designs/voice-rooms.md) · Contract: [Voice Rooms API](docs/api/voice-rooms.openapi.json)
 
-### Shared / Authentication & User Profile
+---
 
-- Email and password registration and login, plus Google sign-in.
-- Password recovery using an emailed reset link and new password confirmation.
-- Profile display with first name, last name, and registered email; first and last names are editable.
-- Permanent account deletion after explicit confirmation, including uploaded resumes and associated personal data.
+### Shared / Accounts & Profile
+
+- Email and password sign-up and sign-in (already built in the backend), plus planned Google sign-in with explicit account linking.
+- Password reset via a single-use email link that sets the new password and signs out older sessions.
+- Profile page showing your name and email, where you can update your first and last name.
+- Permanent account deletion after confirmation and a recent sign-in, removing your saved applications, resumes, and queued tasks.
+
+Design: [Accounts & Profile](docs/feature-designs/accounts-and-profile.md) · Contract: [Accounts API](docs/api/accounts.openapi.json)
+
+---
 
 ## Architecture
 
-Compass is designed as a **modular monolith** with a React client, one Express API, and separately scalable background workers for AI jobs. Express handles authentication, authorization, and short database operations. The workers handle resume analysis and company research. Voice rooms are planned for a later release.
+Compass is designed as a **modular monolith** in a single monorepo: one React app, one Express API, and separate background workers for slower AI tasks. That keeps everyday browsing and job tracking fast even if an AI provider slows down or goes offline. The diagram below shows the target architecture *(dashed lines mark the later voice release)*.
 
 ### System overview
 
-The diagram shows the planned deployment and the services that handle each part of a request.
-
 ```mermaid
-%%{init: {"theme":"base","themeVariables":{"fontFamily":"Arial, sans-serif","fontSize":"15px","lineColor":"#7C8FA9","edgeLabelBackground":"#F1F5F9","primaryTextColor":"#0F172A","clusterBkg":"#F8FAFC","clusterBorder":"#CBD5E1","titleColor":"#334155"},"flowchart":{"htmlLabels":false,"useMaxWidth":true,"nodeSpacing":28,"rankSpacing":36,"padding":16,"curve":"monotoneY"}}}%%
+%%{init: {"theme":"base","htmlLabels":false,"themeVariables":{"fontFamily":"Arial, sans-serif","fontSize":"17px","lineColor":"#7185A3","textColor":"#142640","primaryTextColor":"#142640"},"flowchart":{"htmlLabels":false,"useMaxWidth":true,"nodeSpacing":18,"rankSpacing":24,"padding":8,"diagramPadding":7,"curve":"linear","subGraphTitleMargin":{"top":5,"bottom":9}}}}%%
 flowchart TB
-    Browser["React app<br/>Vercel"]:::client
-    API["Express API<br/>Render"]:::service
-    DB[("PostgreSQL<br/>Neon")]:::store
-    Auth["Google OIDC<br/>Email provider"]:::external
-    Voice["LiveKit Cloud<br/>Later release"]:::external
-
-    subgraph Jobs["AI jobs"]
-        direction TB
-        Dispatch["Outbox dispatcher"]:::worker
-        Queue[("BullMQ on Redis")]:::store
-        Worker["AI workers"]:::worker
-        Dispatch --> Queue --> Worker
+    subgraph Web["Web application"]
+        direction LR
+        ui("🌐 React"):::input --> api("⚡ Express"):::api
+        api -.-> voice("🎧 LiveKit"):::later
     end
+    subgraph Data["PostgreSQL"]
+        direction LR
+        db[("💾 App & job data")]:::store
+        out[("📨 Outbox")]:::store
+    end
+    subgraph Jobs["Background processing"]
+        direction LR
+        queue("📬 BullMQ"):::proc --> worker("⚙️ AI workers"):::proc
+    end
+    Web --> Data --> Jobs
+    Jobs --> vendors("🔌 Search & models"):::ext
+    style Web fill:#F1F5FD,stroke:#7089AC,color:#182B48
+    style Data fill:#ECF5FA,stroke:#7089AC,color:#182B48
+    style Jobs fill:#F1F5FD,stroke:#7089AC,color:#182B48
 
-    Search["Search APIs"]:::external
-    Models["AI models"]:::external
-
-    Browser --> API
-    API <-->|Prisma| DB
-    API --> Auth
-    Dispatch -->|Read outbox| DB
-    Worker -->|Save results| DB
-    Worker --> Search
-    Worker --> Models
-    API -.->|Room grants| Voice
-    Browser -.-> Voice
-
-    classDef client fill:#DCEAFE,stroke:#4F83CA,color:#102A53,stroke-width:1.5px;
-    classDef service fill:#EDE9FE,stroke:#8068C9,color:#32235E,stroke-width:1.5px;
-    classDef store fill:#DDF4F0,stroke:#388A7E,color:#123F39,stroke-width:1.5px;
-    classDef worker fill:#E7EEF9,stroke:#627DAA,color:#1E365D,stroke-width:1.5px;
-    classDef external fill:#FFF0D9,stroke:#B37B37,color:#513311,stroke-width:1.5px;
-    style Jobs fill:#F8FAFC,stroke:#CBD5E1,stroke-width:1px
+    classDef input fill:#DBEAFE,stroke:#4070B4,color:#112B52,stroke-width:1.5px;
+    classDef api fill:#EDE9FE,stroke:#7752B1,color:#30205A,stroke-width:1.5px;
+    classDef store fill:#CCFBF1,stroke:#16847A,color:#133D36,stroke-width:1.5px;
+    classDef proc fill:#DDF4FE,stroke:#27799A,color:#0C3D56,stroke-width:1.5px;
+    classDef ext fill:#FEF3C7,stroke:#AD7A24,color:#4D340A,stroke-width:1.5px;
+    classDef later fill:#F1ECFE,stroke:#8269AC,color:#392758,stroke-width:1.5px;
 ```
 
-The browser uses HTTPS for the Express API. Dashed arrows show the later voice integration, with room grants from Express and WebRTC audio between the browser and LiveKit. Redis also supports planned rate limiting and selected caching.
+- **AI jobs.** Express commits the job and its outbox entry in one PostgreSQL transaction and returns a status URL. The dispatcher enqueues the job ID in BullMQ. Workers retry transient failures and save results to PostgreSQL. The owner checks progress through Express. See the [outbox design](docs/erd/background-jobs.md).
+- **Separate Redis setups.** BullMQ uses persistent Redis with `noeviction`. If Redis reaches its memory limit, enqueue attempts can fail and the outbox can retry. Keep caches that need eviction on a separate instance.
+- **AI fallback order:** `Qwen 3.8 27B` is a proposed preview fallback for AI Resume Analyzer (`GPT-OSS 120B → Qwen 3.8 27B → Gemma 4 26B`). The planned `Gemini 3.8 Flash` free-tier fallback receives **only** selected public Company Research material (`GPT-OSS 120B → Gemini 3.8 Flash → Gemma 4 26B`).
+- **LiveKit voice *(later release)*:** The API creates short-lived room passes for the browser and calls LiveKit directly for host actions. Live audio streams directly between users and LiveKit.
 
-### AI job lifecycle
+### Engineering highlights
 
-Resume scans and company research share the same dispatch and status flow. Company research also reserves a quota slot and retrieves public evidence.
+- **Security & privacy.** Passwords hashed with Argon2id (with planned secret peppering), revocable cookie sessions, origin/CSRF protection, strict per-user access checks, rate limits, PDF validation, minimal personal data saved, and checked AI outputs.
+- **Reliability & scale.** A transactional outbox keeps background jobs reliable, duplicate retries never save twice, company research uses safe 3-run limits, lists use indexed pagination, and Job Tracker keeps working even during AI outages.
+- **Monitoring & logs.** Planned structured logs with Pino, error and performance tracing with Sentry (with sensitive data stripped out), and uptime checks with UptimeRobot.
+- **Testing & delivery.** Planned tests with Vitest, React Testing Library, SuperTest, Playwright, and k6, plus Docker Compose, GitHub Actions checks, and OpenAPI security reviews with 42Crunch.
 
-```mermaid
-%%{init: {"theme":"base","themeVariables":{"fontFamily":"Arial, sans-serif","fontSize":"14px","actorBkg":"#DBEAFE","actorBorder":"#7295C7","actorTextColor":"#102A53","actorLineColor":"#94A3B8","signalColor":"#475569","signalTextColor":"#1E293B","labelBoxBkgColor":"#E0E7FF","labelBoxBorderColor":"#9CA9DA","labelTextColor":"#25325E","loopTextColor":"#25325E","noteBkgColor":"#FFF1D8","noteBorderColor":"#D6A654","noteTextColor":"#513311"},"sequence":{"useMaxWidth":true,"width":86,"height":42,"actorMargin":25,"diagramMarginX":12,"messageMargin":17,"noteMargin":7,"boxMargin":7,"boxTextMargin":4,"mirrorActors":false,"wrap":true}}}%%
-sequenceDiagram
-    actor U as Browser
-    participant A as Express
-    participant P as PostgreSQL
-    participant D as Dispatcher
-    participant Q as BullMQ
-    participant W as Worker
-    participant X as Providers
-
-    rect rgb(239, 246, 255)
-        U->>A: Submit scan or research
-        A->>P: Check access and accept job
-        Note over A,P: Save job and outbox atomically<br/>Research also reserves a slot
-        break No research quota available
-            A-->>U: 409 Quota exhausted
-        end
-        A-->>U: 202 with status URL
-    end
-
-    rect rgb(236, 253, 245)
-        D->>P: Read pending outbox
-        D->>Q: Enqueue job
-        Q-->>W: Deliver job
-        alt Resume scan
-            W->>X: Analyze prepared resume text
-        else Company research
-            W->>X: Find public sources<br/>Generate a cited report
-        end
-        Note over W,X: Retries and fallbacks reuse the job
-        alt Valid output and citations
-            W->>P: Save once and count research run
-        else Terminal failure
-            W->>P: Save failure and release research slot
-        end
-    end
-
-    rect rgb(248, 250, 252)
-        U->>A: Check job status
-        A->>P: Read owner-scoped status
-        P-->>A: Status and any saved result
-        A-->>U: Display progress or result
-    end
-```
-
-A research run counts only when a valid report is saved. Resume input handoff and cleanup are covered in the [Resume Analyzer design](docs/feature-designs/resume-analyzer.md). See the [Company Research design](docs/feature-designs/company-research.md) for quota, citations, and provider fallback behavior.
-
-PostgreSQL stores durable job state and results. The **transactional outbox** records work in the same transaction that accepts the scan or reserves the research run. A dispatcher then sends the work to BullMQ. The worker design uses bounded retries and provider fallbacks. Repeated delivery must leave one result per job and preserve the user's research allowance.
-
-### Security, reliability & observability
-
-- **Security and privacy.** Planned controls include revocable server-side sessions, CSRF protection, resource ownership checks, rate limits, Google OIDC, and password peppering alongside Argon2id. Resume handling adds PDF validation, data minimization, and checked AI output. Account deletion covers owned data, temporary files, and in-flight work.
-- **Scalability and reliability.** Start with indexed user-scoped queries, pagination, bounded worker concurrency, and atomic quota reservations. Bound retries, recover stalled jobs, and verify that Job Tracker remains usable during AI provider outages.
-- **Logs, traces and monitoring.** Use Pino and Pino HTTP for structured logs and correlation IDs, Sentry for errors and performance tracing, and UptimeRobot for external health checks. Track queue age, provider failures, and database health. Redact sensitive data in logs and telemetry.
-- **Testing and delivery.** Plan unit, integration, browser, load, and security checks. Use GitHub Actions for quality gates, reviewed database migrations, and deployment smoke checks.
-
-See the [engineering design](docs/engineering-design.md) for cross-cutting decisions, the [feature designs and API contracts](docs/feature-designs/README.md) for each feature, the [ER diagrams](docs/erd/README.md) for the data model, and the [AI provider notes](docs/ai-providers.md) for planned providers and published limits.
+---
 
 ## Getting Started
 
-The current workspace requires Node.js, pnpm, Git and a PostgreSQL connection. Redis and Docker Compose are part of the planned service setup.
+**Prerequisites:** **Node.js 24 LTS**, Git, the pnpm version pinned in [`package.json`](package.json), and a development PostgreSQL database. Redis and Docker Compose are planned for later milestones. [Node.js release schedule](https://nodejs.org/en/about/previous-releases)
 
-### Local setup
+From the repository root, use Git Bash or another POSIX-compatible shell. Install dependencies from the lockfile and create the environment file if it is missing.
 
-1. Install the workspace dependencies with the pnpm version pinned in the root package manifest.
-2. Use the [server environment template](server/.env.example) to configure a local server environment. The server reads `DATABASE_URL` for runtime access and Prisma uses `DIRECT_URL` for migrations.
-3. Apply the existing Prisma migrations to a development database and generate the Prisma client from the server workspace.
-4. Start the client and server through the development scripts in their package manifests. The API has a basic `/health` endpoint and the client is a starter screen.
+```bash
+# 1. Install workspace dependencies from the lockfile
+pnpm install --frozen-lockfile
 
-Do not commit credentials, API keys, database connection strings, or real resumes to the repository. Use synthetic resumes and test accounts for demonstrations.
+if [ ! -f server/.env ]; then
+  cp server/.env.example server/.env
+fi
+```
+
+In `server/.env` (from [`server/.env.example`](server/.env.example)), set `DATABASE_URL` for runtime access and `DIRECT_URL` for migrations. Set `APP_ORIGIN` to the exact frontend origin if it differs from `http://localhost:5173`. Omit a trailing slash.
+
+Once the database URLs are set, apply the checked-in migrations to your development database and generate the Prisma client.
+
+```bash
+pnpm --filter @compass/server exec prisma migrate deploy
+pnpm --filter @compass/server exec prisma generate
+```
+
+Start Express and Vite in separate terminals from the repository root.
+
+```bash
+pnpm --filter @compass/server dev
+pnpm --filter client dev
+```
+
+Open the client at Vite’s reported URL. With the default port, the API liveness check is `http://localhost:3000/health`.
+
+The current frontend shows a starter screen. Connecting it to the API through a local proxy and building the full sign-in-to-job-tracker flow comes next in the [save-and-list milestone](docs/feature-designs/job-tracker-save-list.md). Never commit passwords, API keys, database URLs, or real resumes — use sample test data only.
+
+---
+
+## Documentation
+
+| Document | Contents |
+| :--- | :--- |
+| [Engineering Design](docs/engineering-design.md) | Overall system design, security, reliability, testing, and deployment checks |
+| [Feature Designs](docs/feature-designs/README.md) | How each feature is planned to work and in what order to review them |
+| [ER Diagrams](docs/erd/README.md) | Current database tables and the proposed tables for upcoming features |
+| [AI Provider Notes](docs/ai-providers.md) | Planned AI and search providers, free-tier limits, and privacy notes |
+| **OpenAPI 3.1.1 Contracts** | [Accounts](docs/api/accounts.openapi.json) · [Applications](docs/api/job-applications.openapi.json) · [Company Research](docs/api/company-research.openapi.json) · [Resume Scans](docs/api/resume-scans.openapi.json) · [Voice Rooms](docs/api/voice-rooms.openapi.json) |
+
+---
 
 ## License & Attribution
 
-Compass is an open-source project licensed under the MIT License. You are free to use, modify, and distribute this project in accordance with the license terms.
-
-As a gesture of appreciation for the work behind Compass, please consider crediting the author and linking to the GitHub repository in your project documentation.
+Compass is open-source under the [MIT License](LICENSE). You are free to use, modify, and distribute it in accordance with the license terms. If you build on Compass, please consider crediting the author and linking back to the repository.
 
 - **Author:** Yash RK Mishra
-- **GitHub Repository:** [YashMishra0101/compass-ai-powered-career-platform](https://github.com/YashMishra0101/compass-ai-powered-career-platform)
+- **Repository:** [YashMishra0101/compass-ai-powered-career-platform](https://github.com/YashMishra0101/compass-ai-powered-career-platform)
 
 ---
 
 <div align="center">
 
-**Compass**
-
-**Prepare with clarity. Track with confidence. Connect with purpose.**
+**Compass** — Prepare with clarity. Track with confidence. Connect with purpose.
 
 [Back to top](#compass)
 

@@ -15,7 +15,7 @@
       "post": {
         "operationId": "startCompanyResearch",
         "summary": "Accept a research run for a saved application",
-        "description": "Uses the authenticated owner's saved company and role. Reserves a slot atomically. A retry with the same idempotency key returns the same run. Quota exhaustion returns 409.",
+        "description": "Uses the authenticated owner's saved company and role. After checking ownership, return the original run for a retry with the same idempotency key and input, even if the allowance is now full. A new run reserves a slot atomically. If its allowance is exhausted, return 409.",
         "parameters": [
           {
             "name": "applicationId",
@@ -185,6 +185,9 @@
             "headers": {
               "Cache-Control": {
                 "$ref": "#/components/headers/NoStore"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
               }
             },
             "content": {
@@ -215,6 +218,9 @@
             "headers": {
               "Cache-Control": {
                 "$ref": "#/components/headers/NoStore"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
               }
             },
             "content": {
@@ -321,6 +327,41 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The application exists for the signed-in user, but its company identity has not been resolved.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "code"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "const": "COMPANY_IDENTITY_UNRESOLVED"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "error": "Resolve the employer before requesting research history.",
+                  "code": "COMPANY_IDENTITY_UNRESOLVED"
                 }
               }
             }
@@ -473,6 +514,55 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ResearchRun"
+                },
+                "example": {
+                  "id": "ba8a794b-65f0-4a75-8c1c-f1c10b30993e",
+                  "companyId": "11111111-1111-4111-8111-111111111111",
+                  "companyName": "Example Company",
+                  "sourceApplicationId": "22222222-2222-4222-8222-222222222222",
+                  "role": "Software Engineer",
+                  "status": "SUCCEEDED",
+                  "createdAt": "2026-12-31T09:00:00Z",
+                  "completedAt": "2026-12-31T09:00:25Z",
+                  "failure": null,
+                  "report": {
+                    "sections": {
+                      "overview": {
+                        "status": "SUPPORTED",
+                        "text": "Example Company builds developer workflow software.",
+                        "sourceIds": [
+                          "33333333-3333-4333-8333-333333333333"
+                        ]
+                      },
+                      "culture": {
+                        "status": "INSUFFICIENT_EVIDENCE"
+                      },
+                      "salary": {
+                        "status": "INSUFFICIENT_EVIDENCE"
+                      },
+                      "interviews": {
+                        "status": "INSUFFICIENT_EVIDENCE"
+                      },
+                      "recentUpdates": {
+                        "status": "INSUFFICIENT_EVIDENCE"
+                      },
+                      "summary": {
+                        "status": "SUPPORTED",
+                        "text": "Public overview data is available; culture, pay, and interview stages lack sufficient sources.",
+                        "sourceIds": [
+                          "33333333-3333-4333-8333-333333333333"
+                        ]
+                      }
+                    },
+                    "sources": [
+                      {
+                        "id": "33333333-3333-4333-8333-333333333333",
+                        "url": "https://example.com/about",
+                        "title": "About Example Company",
+                        "publishedOn": null
+                      }
+                    ]
+                  }
                 }
               }
             }
@@ -543,10 +633,18 @@
         }
       },
       "Location": {
-        "description": "Absolute or relative redirect or resource URI.",
+        "description": "Relative URI of the accepted research run.",
         "schema": {
           "type": "string",
           "format": "uri-reference"
+        },
+        "example": "/api/company-research/runs/ba8a794b-65f0-4a75-8c1c-f1c10b30993e"
+      },
+      "RetryAfter": {
+        "description": "Optional delay in seconds before making another request, when the server can estimate it.",
+        "schema": {
+          "type": "integer",
+          "minimum": 1
         }
       }
     },
@@ -565,7 +663,8 @@
           "code": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 80
+            "maxLength": 80,
+            "description": "An optional machine-readable error code. Use UNTRUSTED_ORIGIN for a rejected browser origin where that code applies."
           }
         }
       },
@@ -685,7 +784,10 @@
                 "status": {
                   "const": "FAILED"
                 }
-              }
+              },
+              "required": [
+                "status"
+              ]
             },
             "then": {
               "properties": {
@@ -697,6 +799,36 @@
             "else": {
               "properties": {
                 "failure": {
+                  "type": "null"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "enum": [
+                    "SUCCEEDED",
+                    "FAILED"
+                  ]
+                }
+              },
+              "required": [
+                "status"
+              ]
+            },
+            "then": {
+              "properties": {
+                "completedAt": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "completedAt": {
                   "type": "null"
                 }
               }
@@ -821,7 +953,10 @@
                 "status": {
                   "const": "FAILED"
                 }
-              }
+              },
+              "required": [
+                "status"
+              ]
             },
             "then": {
               "properties": {
@@ -833,6 +968,36 @@
             "else": {
               "properties": {
                 "failure": {
+                  "type": "null"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "enum": [
+                    "SUCCEEDED",
+                    "FAILED"
+                  ]
+                }
+              },
+              "required": [
+                "status"
+              ]
+            },
+            "then": {
+              "properties": {
+                "completedAt": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "completedAt": {
                   "type": "null"
                 }
               }
@@ -951,6 +1116,57 @@
               "$ref": "#/components/schemas/ResearchSource"
             },
             "minItems": 1
+          }
+        },
+        "description": "A valid report has at least one supported section. Source IDs are unique within the report, and every citation refers to a source in this report.",
+        "not": {
+          "properties": {
+            "sections": {
+              "properties": {
+                "overview": {
+                  "properties": {
+                    "status": {
+                      "const": "INSUFFICIENT_EVIDENCE"
+                    }
+                  }
+                },
+                "culture": {
+                  "properties": {
+                    "status": {
+                      "const": "INSUFFICIENT_EVIDENCE"
+                    }
+                  }
+                },
+                "salary": {
+                  "properties": {
+                    "status": {
+                      "const": "INSUFFICIENT_EVIDENCE"
+                    }
+                  }
+                },
+                "interviews": {
+                  "properties": {
+                    "status": {
+                      "const": "INSUFFICIENT_EVIDENCE"
+                    }
+                  }
+                },
+                "recentUpdates": {
+                  "properties": {
+                    "status": {
+                      "const": "INSUFFICIENT_EVIDENCE"
+                    }
+                  }
+                },
+                "summary": {
+                  "properties": {
+                    "status": {
+                      "const": "INSUFFICIENT_EVIDENCE"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       },

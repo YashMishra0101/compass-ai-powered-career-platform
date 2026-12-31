@@ -84,6 +84,21 @@
               }
             }
           },
+          "413": {
+            "description": "Request body exceeds the endpoint's size limit.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "415": {
             "description": "Unsupported request media type.",
             "headers": {
@@ -104,6 +119,9 @@
             "headers": {
               "Cache-Control": {
                 "$ref": "#/components/headers/NoStore"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
               }
             },
             "content": {
@@ -187,7 +205,25 @@
             }
           },
           "401": {
-            "description": "A valid session is required.",
+            "description": "The email or password is invalid.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Invalid email or password."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Untrusted origin or insufficient permission.",
             "headers": {
               "Cache-Control": {
                 "$ref": "#/components/headers/NoStore"
@@ -201,8 +237,8 @@
               }
             }
           },
-          "403": {
-            "description": "Untrusted origin or insufficient permission.",
+          "413": {
+            "description": "Request body exceeds the endpoint's size limit.",
             "headers": {
               "Cache-Control": {
                 "$ref": "#/components/headers/NoStore"
@@ -236,6 +272,9 @@
             "headers": {
               "Cache-Control": {
                 "$ref": "#/components/headers/NoStore"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
               }
             },
             "content": {
@@ -356,6 +395,9 @@
             "headers": {
               "Cache-Control": {
                 "$ref": "#/components/headers/NoStore"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
               }
             },
             "content": {
@@ -450,7 +492,7 @@
             }
           },
           "409": {
-            "description": "Conflict with the current resource state or idempotency key.",
+            "description": "The authenticated account already has a linked Google identity or the link flow conflicts with the current account state.",
             "headers": {
               "Cache-Control": {
                 "$ref": "#/components/headers/NoStore"
@@ -469,6 +511,9 @@
             "headers": {
               "Cache-Control": {
                 "$ref": "#/components/headers/NoStore"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
               }
             },
             "content": {
@@ -542,7 +587,7 @@
         ],
         "responses": {
           "303": {
-            "description": "Redirect back to Compass after processing valid state. Issues a session cookie only after successful sign-in.",
+            "description": "Redirect to the configured Compass destination after consuming valid state. Issues a session cookie only after successful sign-in.",
             "headers": {
               "Cache-Control": {
                 "$ref": "#/components/headers/NoStore"
@@ -551,7 +596,7 @@
                 "$ref": "#/components/headers/Location"
               },
               "Set-Cookie": {
-                "$ref": "#/components/headers/SessionCookie"
+                "$ref": "#/components/headers/GoogleCallbackCookies"
               }
             }
           },
@@ -590,6 +635,9 @@
             "headers": {
               "Cache-Control": {
                 "$ref": "#/components/headers/NoStore"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
               }
             },
             "content": {
@@ -676,6 +724,21 @@
               }
             }
           },
+          "413": {
+            "description": "Request body exceeds the endpoint's size limit.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "415": {
             "description": "Unsupported request media type.",
             "headers": {
@@ -696,6 +759,9 @@
             "headers": {
               "Cache-Control": {
                 "$ref": "#/components/headers/NoStore"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
               }
             },
             "content": {
@@ -722,10 +788,13 @@
             }
           },
           "503": {
-            "description": "The operation is temporarily unavailable.",
+            "description": "Password reset requests cannot be accepted during an endpoint-wide outage. This response does not depend on whether the email belongs to an account.",
             "headers": {
               "Cache-Control": {
                 "$ref": "#/components/headers/NoStore"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
               }
             },
             "content": {
@@ -736,7 +805,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Keep the public acknowledgement independent of account eligibility and individual email delivery. An endpoint-wide acceptance failure may return 503 for all valid requests."
       }
     },
     "/api/auth/password-reset/complete": {
@@ -805,6 +875,21 @@
               }
             }
           },
+          "413": {
+            "description": "Request body exceeds the endpoint's size limit.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "415": {
             "description": "Unsupported request media type.",
             "headers": {
@@ -825,6 +910,9 @@
             "headers": {
               "Cache-Control": {
                 "$ref": "#/components/headers/NoStore"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
               }
             },
             "content": {
@@ -991,11 +1079,44 @@
               }
             }
           },
+          "413": {
+            "description": "Request body exceeds the endpoint's size limit.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "415": {
             "description": "Unsupported request media type.",
             "headers": {
               "Cache-Control": {
                 "$ref": "#/components/headers/NoStore"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Request limit exceeded.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
               }
             },
             "content": {
@@ -1134,11 +1255,44 @@
               }
             }
           },
+          "413": {
+            "description": "Request body exceeds the endpoint's size limit.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "415": {
             "description": "Unsupported request media type.",
             "headers": {
               "Cache-Control": {
                 "$ref": "#/components/headers/NoStore"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Request limit exceeded.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
               }
             },
             "content": {
@@ -1202,6 +1356,19 @@
         "schema": {
           "type": "string"
         }
+      },
+      "GoogleCallbackCookies": {
+        "description": "Clear the Google flow cookie after the authorization flow is consumed. Successful sign-in also sets the HttpOnly Compass session cookie. Send separate Set-Cookie fields when both cookies are present.",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "RetryAfter": {
+        "description": "Optional delay in seconds before making another request, when the server can estimate it.",
+        "schema": {
+          "type": "integer",
+          "minimum": 1
+        }
       }
     },
     "schemas": {
@@ -1219,7 +1386,8 @@
           "code": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 80
+            "maxLength": 80,
+            "description": "An optional machine-readable error code. Use UNTRUSTED_ORIGIN for a rejected browser origin where that code applies."
           }
         }
       },
