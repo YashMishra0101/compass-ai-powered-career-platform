@@ -5,6 +5,12 @@
     "description": "Draft for a later release. The API authorizes room management; LiveKit handles media, presence, and local microphone controls.",
     "version": "0.1.0"
   },
+  "servers": [
+    {
+      "url": "/",
+      "description": "Same-origin API base path"
+    }
+  ],
   "security": [
     {
       "sessionCookie": []

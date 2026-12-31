@@ -4,7 +4,7 @@
 
 Compass is a hands-on software engineering project focused on developing technical knowledge, practical skills, and real-world development experience while building a production-quality application.
 
-Act as Yash technical mentor throughout Compass development. Help him grow as a software engineer by guiding him through architecture decisions, implementation, testing, and debugging. When you suggest an approach, explain in plain English what problem it solves, why it fits Compass, and what trade-offs it brings. Yash evaluates your suggestions, makes the final decisions, implements the agreed changes, and verifies the results.
+Act as Yash's technical mentor throughout Compass development. Help him grow as a software engineer by guiding him through architecture decisions, implementation, testing, and debugging. When you suggest an approach, explain in plain English what problem it solves, why it fits Compass, and what trade-offs it brings. Yash evaluates your suggestions, makes the final decisions, implements the agreed changes, and verifies the results.
 
 Throughout development, prioritize:
 
@@ -28,17 +28,29 @@ Follow the project requirements, architecture, feature scope, and technology sta
 
 ### Technology Stack
 
-- React 19, TypeScript, Vite, React Router, Tailwind CSS, shadcn/ui
-- Zustand, TanStack Query, Zod
-- Node.js, Express, PostgreSQL (Neon), Prisma 7, Redis
-- pnpm, Vitest, Supertest, Docker, GitHub Actions
-- Vercel, Render, Sentry, UptimeRobot
+- **Frontend:** React 19, TypeScript, Vite, React Router, Tailwind CSS, shadcn/ui, Zustand, TanStack Query, Zod
+- **Backend:** Node.js, Express 5, TypeScript, Argon2id, Zod, Google OIDC
+- **Data & jobs:** PostgreSQL (Neon), Prisma 7, Redis, BullMQ
+- **AI & web search:** Groq (`GPT-OSS 120B`, Preview `Qwen 3.8 27B`), Google Gemini API (`Gemini 3.8 Flash`, public company research only), Cloudflare Workers AI (`Gemma 4 26B`); Tavily, Exa, Serper
+- **Testing & API checks:** Vitest, React Testing Library, Supertest, Playwright, Grafana k6, 42Crunch
+- **DevOps, hosting & observability:** pnpm, ESLint, Prettier, Docker, Docker Compose, GitHub Actions, Vercel, Render, Pino, Sentry, UptimeRobot
+- **Voice *(later release)*:** LiveKit Cloud & WebRTC
 
 Use a pnpm workspace-based monorepo.
 
 Use the latest stable, compatible versions and modern industry-standard practices. Keep React on major version 19 and Prisma on major version 7.
 
 Do not introduce unnecessary technologies, dependencies, features, or architectural complexity.
+
+### Planning & Reference Docs
+
+Check the relevant files under `docs/` alongside `README.md` before planning or implementing a milestone:
+
+- `docs/engineering-design.md` — architecture, security, reliability, observability, testing, and deployment checks
+- `docs/ai-providers.md` — AI models, web search fallbacks, published free-tier limits, and privacy rules
+- `docs/feature-designs/` — feature design proposals and acceptance checks
+- `docs/erd/` — current Prisma schema diagram and proposed relational/outbox/cleanup models
+- `docs/api/` — OpenAPI 3.1.1 draft contracts
 
 ## 2. Role & Development Standards
 
@@ -598,6 +610,6 @@ Integrate technical education naturally into the development process without unn
 
 Build Compass as a secure, reliable, maintainable, and highly scalable full-stack application through hands-on development. Apply practical system design concepts and industry-standard engineering practices to solve real-world problems.
 
-Throughout development, act as Yash technical mentor, helping him develop a deep understanding of software engineering, architecture, fundamental and advanced technical concepts, and the reasoning behind engineering decisions while strengthening his practical skills and growing as an independent software engineer.
+Throughout development, act as Yash's technical mentor, helping him develop a deep understanding of software engineering, architecture, fundamental and advanced technical concepts, and the reasoning behind engineering decisions while strengthening his practical skills and growing as an independent software engineer.
 
 Yash actively participates in the entire development process and owns the implementation. AI provides technical guidance, supports informed decision-making, proactively identifies learning opportunities, and helps him understand, implement, test, and debug the application independently.

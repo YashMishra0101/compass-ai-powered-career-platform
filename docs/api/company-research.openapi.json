@@ -5,6 +5,12 @@
     "description": "Draft for review. Shared quota is scoped to the authenticated user and company. Work runs asynchronously.",
     "version": "0.1.0"
   },
+  "servers": [
+    {
+      "url": "/",
+      "description": "Same-origin API base path"
+    }
+  ],
   "security": [
     {
       "sessionCookie": []

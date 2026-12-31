@@ -5,6 +5,12 @@
     "description": "Draft for review. Existing registration and sign-in behavior is preserved where noted; session lifecycle, Google sign-in, recovery, and profile endpoints are proposed.",
     "version": "0.1.0"
   },
+  "servers": [
+    {
+      "url": "/",
+      "description": "Same-origin API base path"
+    }
+  ],
   "security": [
     {
       "sessionCookie": []

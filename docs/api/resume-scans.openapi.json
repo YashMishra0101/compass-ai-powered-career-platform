@@ -5,6 +5,12 @@
     "description": "Draft for review. Accepts private PDF resume uploads for asynchronous analysis and provides owner-scoped history.",
     "version": "0.1.0"
   },
+  "servers": [
+    {
+      "url": "/",
+      "description": "Same-origin API base path"
+    }
+  ],
   "security": [
     {
       "sessionCookie": []
@@ -413,6 +419,7 @@
                       "achievements": []
                     },
                     "strengths": ["Clear backend stack alignment with practical database experience."],
+                    "weakAreas": ["Project descriptions lack measurable results and testing details."],
                     "improvements": [
                       {
                         "area": "Impact metrics",
@@ -855,6 +862,7 @@
         "required": [
           "extractedProfile",
           "strengths",
+          "weakAreas",
           "improvements",
           "matchAssessment",
           "searchQueries"
@@ -869,6 +877,14 @@
               "type": "string",
               "minLength": 1
             }
+          },
+          "weakAreas": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "Gaps or weak points identified in the resume itself, independent of any optional job description."
           },
           "improvements": {
             "type": "array",

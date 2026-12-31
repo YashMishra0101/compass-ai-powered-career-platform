@@ -12,7 +12,7 @@
 | **Session** | Stores a unique token hash, owner, and expiration. Send the opaque token in the HttpOnly cookie. A missing, expired, or revoked session cannot authorize a request. |
 | **GoogleAccount** | Stores Google's stable subject identifier and links it to one Compass user. Preserve unique constraints on provider subject and local user. |
 | **PasswordResetToken** | Stores a unique token hash and expiration. The current unique owner relation supports one outstanding reset per user. A new reset invalidates the previous one. |
-| **Account deletion state** | Proposed durable state to disable access and track cleanup. Review whether this belongs on the account or in a separate deletion record before schema changes. A cleanup record that survives user removal would retain only the minimum recovery metadata. |
+| **Account deletion state** | Proposed durable state to disable access and track cleanup. Review whether this belongs on the account or in a separate deletion record (`AccountCleanupTask` in the [background job ERD](../erd/background-jobs.md#deletion-across-systems)) before schema changes. A cleanup record that survives user removal would retain only the minimum recovery metadata. |
 
 ## Request flows
 

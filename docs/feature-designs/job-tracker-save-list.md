@@ -46,7 +46,7 @@ Add an index on **owner ID, creation time descending, and application ID descend
 
 Use a default page size of 20 and allow at most 100 items per page. The proposed cursor is opaque to clients and represents the final item's creation time and ID. The server validates its format, scopes every page to the current owner, and never gets authorization from cursor contents. Using a cursor keeps the next-page boundary stable when newer records are inserted. Use **Previous / Next** navigation for this milestone. Keep the earlier numbered controls as a design reference and omit total counts from the list contract. The client can retain previously visited cursors to support going back. [Prisma pagination](https://www.prisma.io/docs/orm/prisma-client/queries/pagination)
 
-Reject unexpected body fields and validate query values, including duplicate pagination parameters. Return `400` for invalid input or pagination, `401` for a missing or invalid session, `403` for an untrusted write origin, `413` for an oversized body, and `415` for an unsupported request media type. The [OpenAPI contract](../api/job-applications.openapi.json) defines exact status codes and response shapes.
+Reject unexpected body fields and validate query values, including duplicate pagination parameters. Return `400` for invalid input or pagination, `401` for a missing or invalid session, `403` for an untrusted write origin, `413` for an oversized body, `415` for an unsupported request media type, and `429` (with `Retry-After` when available) if request rate limits are exceeded. The [OpenAPI contract](../api/job-applications.openapi.json) defines exact status codes and response shapes.
 
 ## Acceptance checks
 

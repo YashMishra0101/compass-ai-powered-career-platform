@@ -4,7 +4,7 @@
 
 Compass plans to use four AI models and three web search APIs. A model can be developed by one company and hosted by another. For example, OpenAI developed GPT-OSS 120B, and Compass plans to access it through GroqCloud.
 
-To keep development costs low, I plan to use free API tiers while building Compass as a portfolio project to feature on my resume. The listed model APIs have free access subject to their published limits and account eligibility. Preview availability, actual quotas, and a no-card search fallback still need confirmation before deployment.
+To keep development costs low, I plan to use free API tiers while building Compass as a portfolio project to feature on my resume. The listed model APIs have free access subject to their published limits and account eligibility. Preview availability, actual account quotas, and Exa's signup and card verification requirements still need confirmation before deployment.
 
 GPT-OSS 120B, Qwen 3.8 27B, and Gemma 4 26B have publicly available model weights. Gemini 3.8 Flash is proprietary. Google lists free Standard input and output within the Gemini API project’s limits. For web search, Compass plans to use Tavily, Exa, and Serper.
 

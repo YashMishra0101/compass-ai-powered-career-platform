@@ -5,6 +5,12 @@
     "version": "0.1.0",
     "description": "Proposal for review. Defines authenticated application creation and listing for the first Job Tracker milestone."
   },
+  "servers": [
+    {
+      "url": "/",
+      "description": "Same-origin API base path"
+    }
+  ],
   "security": [
     {
       "sessionCookie": []
@@ -94,6 +100,24 @@
             "headers": {
               "Cache-Control": {
                 "$ref": "#/components/headers/NoStore"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Request limit exceeded.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
               }
             },
             "content": {
@@ -262,6 +286,24 @@
               }
             }
           },
+          "429": {
+            "description": "Request limit exceeded.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/RetryAfter"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "500": {
             "description": "Unexpected server error.",
             "headers": {
@@ -296,6 +338,13 @@
         "schema": {
           "type": "string",
           "const": "no-store"
+        }
+      },
+      "RetryAfter": {
+        "description": "Optional delay in seconds before making another request, when the server can estimate it.",
+        "schema": {
+          "type": "integer",
+          "minimum": 1
         }
       }
     },

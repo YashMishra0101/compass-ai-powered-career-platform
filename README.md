@@ -16,7 +16,7 @@
 
 Compass helps job seekers stay organized from their first saved job to the final offer. I’m building it as my main full-stack portfolio project while targeting software developer roles.
 
-It combines **AI PDF resume scanning**, a job application tracker with **cited AI company research**, and planned **real-time voice rooms** where job seekers can connect and prepare for interviews.
+It combines **AI PDF Resume Scanning**, a **Job Tracker & AI Company Research**, and planned **Real-Time Voice Rooms** where job seekers can connect and prepare for interviews.
 
 Right now, the repository includes the starter frontend and backend, database setup and migrations, email sign-up and sign-in, and a development-only route for saving applications. The remaining features and background AI workers are designed and being built next.
 
@@ -67,9 +67,12 @@ Right now, the repository includes the starter frontend and backend, database se
 | **Frontend** | React 19, React Router, TypeScript, Vite, Tailwind CSS, shadcn/ui, TanStack Query, Zustand |
 | **Backend** | Node.js, Express 5, TypeScript, Argon2id, Zod, Google OIDC |
 | **Data & jobs** | PostgreSQL (Neon), Prisma 7, Neon adapter, Redis, BullMQ |
-| **AI & search** | Resume: GPT-OSS 120B (Groq), Qwen 3.8 27B (Preview), Gemma 4 26B (Cloudflare). Research: Tavily → Exa → Serper; GPT-OSS 120B, Gemini 3.8 Flash, Gemma 4 26B. |
+| **AI models** | Resume: GPT-OSS 120B (Groq), Qwen 3.8 27B (Preview), Gemma 4 26B (Cloudflare). Research: GPT-OSS 120B (Groq), Gemini 3.8 Flash (Google), Gemma 4 26B (Cloudflare). |
+| **Web search** | Tavily → Exa → Serper |
 | **Testing** | Vitest, React Testing Library, SuperTest, Playwright, Grafana k6 |
-| **DevOps & hosting** | pnpm, ESLint, Prettier, Docker, Docker Compose, GitHub Actions, Vercel (UI), Render (API), Neon (DB), Pino, Sentry, UptimeRobot |
+| **DevOps** | pnpm, ESLint, Prettier, Docker, Docker Compose, GitHub Actions |
+| **Hosting** | Vercel (UI), Render (API), Neon (DB) |
+| **Observability** | Pino, Sentry, UptimeRobot |
 | **Voice *(later)*** | LiveKit Cloud & WebRTC |
 
 The AI and search setup is planned around free tiers where the limits and privacy terms fit. Google’s Gemini free tier is used only for public company research — never for user resumes. Groq lists Qwen as a preview model, and final hosting choices and account limits still need confirmation before launch. See [`docs/ai-providers.md`](docs/ai-providers.md).
@@ -91,12 +94,12 @@ flowchart LR
         R_Up("📄 POST /api/resume-scans<br/>PDF ≤4 MiB · ≤20 pages<br/>Optional JD · Idempotency-Key"):::input
         R_Gate("🔒 Auth · Origin · Zod<br/>Verify PDF bytes<br/>& key scope"):::api
         R_Rej("⛔ Reject pre-queue<br/>400 · 401 · 403 · 409<br/>413 · 415 · 422 · 429"):::fail
-        R_Tx[("💾 Atomic DB tx → 202<br/>ResumeScan (QUEUED)<br/>+ JobOutboxMessage")]:::store
+        R_Tx[("💾 DB tx → 202<br/>ResumeScan<br/>QUEUED + Outbox")]:::store
     end
 
     subgraph Async["2 · Async dispatch & AI pipeline"]
         R_Q("🔄 Outbox → BullMQ<br/>Lease · claimToken<br/>Job ID only (no PDF)"):::proc
-        R_Work("🤖 Resume worker<br/>Parse · strip contact PII<br/>GPT-OSS → Qwen* → Gemma"):::proc
+        R_Work("🤖 Resume worker<br/>Parse · strip PII<br/>GPT-OSS → Qwen*<br/>→ Gemma 4"):::proc
     end
 
     subgraph Outcome["3 · Durable result & cleanup"]
@@ -128,8 +131,8 @@ flowchart LR
 | Output | Details |
 | :--- | :--- |
 | **Extracted profile** | Pulls out your education, skills, work experience, internships, projects, certifications, and achievements. Personal contact details (like email and phone number) are left out of the saved profile for privacy. |
-| **Job match check** *(optional)* | When you paste a job description, you get a `Strong`, `Partial`, or `Weak` match rating, matching strengths, missing keywords, and key gaps for that role. If you skip it, this section stays empty. |
-| **Strengths & improvements** | Highlights what already stands out on your resume, along with practical suggestions to make it stronger. |
+| **Job match check** *(optional JD)* | Adding a job description is completely optional — AI analyzes your resume either way. When you include one, you get a `Strong`, `Partial`, or `Weak` match rating, matching strengths, missing keywords, and role-specific gaps. |
+| **Strengths, weak points & improvements** | Instead of giving an unreliable ATS score, Compass highlights your **strengths**, points out **gaps and weak areas**, and gives **clear steps to improve**. |
 | **15 smart search queries (Google Dorks)** | Generates 8 job search, 4 interview prep, and 3 interview experience queries using Google search shortcuts like `site:`, `"exact phrase"`, and `after:` — ready to copy and run yourself. |
 | **Saved scan history** | Every scan is saved as its own entry with a date and time, so running a new scan never overwrites older results. |
 
@@ -152,12 +155,12 @@ flowchart LR
         J_DB -->|"Owner filter"| J_List
     end
 
-    subgraph Research["2 · Optional AI Company Research (3 runs / user / company)"]
-        C_Tx("🔒 Reserve slot (1 DB tx)<br/>UNIQUE (user, company)<br/>reserved + succeeded < 3<br/>+ Run + Outbox (replay → 200)"):::api
+    subgraph Research["2 · AI Company Research (3 runs / company)"]
+        C_Tx("🔒 Reserve slot (1 DB tx)<br/>UNIQUE (user, company)<br/>reserved + succeeded < 3<br/>+ Run + Outbox<br/>(replay → 200)"):::api
         C_409("⛔ 409 Conflict<br/>RESEARCH_ALLOWANCE_EXHAUSTED<br/>COMPANY_IDENTITY_UNRESOLVED<br/>IDEMPOTENCY_CONFLICT"):::fail
-        C_Work("🔄 Outbox → BullMQ → Worker<br/>Public terms only (no notes)<br/>Search: Tavily → Exa → Serper<br/>LLM: GPT-OSS → Gemini → Gemma"):::proc
+        C_Work("🔄 Outbox → BullMQ → Worker<br/>Public terms only (no notes)<br/>Tavily → Exa → Serper<br/>GPT-OSS → Gemini → Gemma"):::proc
         C_Ok("✅ SUCCEEDED (1 DB tx)<br/>≥1 cited section · valid IDs<br/>Save report · count run<br/>Kept if app deleted"):::ok
-        C_Fail("↩ FAILED (1 DB tx)<br/>NO_SOURCES · INVALID_REPORT<br/>PROVIDERS_UNAVAILABLE ·<br/>PROCESSING_FAILED · Release slot"):::fail
+        C_Fail("↩ FAILED (1 DB tx)<br/>NO_SOURCES · INVALID_REPORT<br/>PROVIDERS_UNAVAILABLE<br/>PROCESSING_FAILED<br/>Release reserved slot"):::fail
     end
 
     J_List -.->|"Any status · Idemp-Key<br/>POST .../research-runs"| C_Tx
@@ -176,50 +179,39 @@ flowchart LR
     style Research fill:#F8FAFC,stroke:#94A3B8,stroke-width:1.5px,color:#0F172A
 ```
 
-| Job Tracker capability | Scope |
+| Feature | What you get |
 | :--- | :--- |
 | **Application management** | Save, view, edit, and delete your job applications. *(First milestone: sign in, save applications, and browse your own list.)* |
 | **Search, filters & sorting** | Quickly find jobs by company or role, filter by status or date, and sort the list how you like. |
 | **Interviews & overview** | Track your current interview round and upcoming interview date, plus status totals, trends, and recent applications. |
+| **AI company research** *(3 runs/company)* | Start cited research straight from any saved application (at any status) without re-entering details. Applications at the same company share the 3-run limit. |
+| **Company overview** | What the company does, its industry, and its main products or services. |
+| **Culture & employee reviews** | What employees report about work-life balance, environment, and mixed viewpoints. |
+| **Salary insights** | Estimated pay by role, experience, and location when reliable sources support it. |
+| **Interview insights** | Common interview rounds and what past candidates experienced. |
+| **Recent updates** | Relevant news, hiring trends, and layoffs backed by recent sources. |
+| **Research summary** | Short takeaways with source links and publication dates when available. |
 
-<details>
-<summary><strong>Application record fields</strong></summary>
-
-| Required | Optional |
-| :--- | :--- |
-| Company name | Job description, job posting URL |
-| Job title / role | Expected salary, job type |
-| | Application date, current application status (defaults to `Saved`) |
-| | Current interview round, next interview date, personal notes |
-
-Only the company name and job title are required to save an application. You can fill in the rest anytime.
-
-</details>
+When reliable sources aren’t available for a research section, Compass says there isn’t enough evidence instead of making things up.
 
 #### Application Statuses
 
-![Saved](https://img.shields.io/badge/Saved-57534E?style=flat-square)
-![Applied](https://img.shields.io/badge/Applied-1D4ED8?style=flat-square)
-![Assessment](https://img.shields.io/badge/Assessment-B45309?style=flat-square)
-![Interview](https://img.shields.io/badge/Interview-C2410C?style=flat-square)
-![Offer Received](https://img.shields.io/badge/Offer%20Received-15803D?style=flat-square)
-![Rejected](https://img.shields.io/badge/Rejected-B91C1C?style=flat-square)
-![On Hold](https://img.shields.io/badge/On%20Hold-6D28D9?style=flat-square)
-![No Response](https://img.shields.io/badge/No%20Response-475569?style=flat-square)
-![Withdrawn](https://img.shields.io/badge/Withdrawn-334155?style=flat-square)
+![Saved](https://img.shields.io/badge/Saved-57534E?style=flat)
+![Applied](https://img.shields.io/badge/Applied-1D4ED8?style=flat)
+![Assessment](https://img.shields.io/badge/Assessment-B45309?style=flat)
+![Interview](https://img.shields.io/badge/Interview-C2410C?style=flat)
+![Offer Received](https://img.shields.io/badge/Offer%20Received-15803D?style=flat)
+![Rejected](https://img.shields.io/badge/Rejected-B91C1C?style=flat)
+![On Hold](https://img.shields.io/badge/On%20Hold-6D28D9?style=flat)
+![No Response](https://img.shields.io/badge/No%20Response-475569?style=flat)
+![Withdrawn](https://img.shields.io/badge/Withdrawn-334155?style=flat)
 
-#### AI Company Research report areas
+#### Application Record Fields
 
-| Section | Intended output |
-| :--- | :--- |
-| **Company overview** | What the company does, its industry, and its main products or services |
-| **Culture & employee reviews** | What employees report about work-life balance, environment, and mixed viewpoints |
-| **Salary insights** | Estimated pay by role, experience, and location when reliable sources support it |
-| **Interview insights** | Common interview rounds and what past candidates experienced |
-| **Recent updates** | Relevant news, hiring trends, and layoffs backed by recent sources |
-| **Research summary** | Short takeaways with source links and publication dates when available |
+- **Required:** Company name, Job title (role)
+- **Optional:** Job description, Job posting URL, Expected salary, Job type, Application date, Status *(defaults to Saved)*, Current interview round, Next interview date, Personal notes
 
-When reliable sources aren’t available for a section, Compass says there isn’t enough evidence instead of making things up.
+Only the company name and job title are required to save an application. You can fill in the rest anytime.
 
 Designs: [Job Tracker Save & List](docs/feature-designs/job-tracker-save-list.md) · [AI Company Research](docs/feature-designs/company-research.md)  
 Contracts: [Applications API](docs/api/job-applications.openapi.json) · [Company Research API](docs/api/company-research.openapi.json)
