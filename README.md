@@ -85,11 +85,11 @@ These features describe the planned Compass experience from start to finish.
 Upload a PDF resume and get clear, AI-powered feedback — with or without a target job description.
 
 ```mermaid
-%%{init: {"theme":"base","themeVariables":{"fontFamily":"Arial, sans-serif","fontSize":"13px","lineColor":"#64748B","edgeLabelBackground":"#F1F5F9","primaryTextColor":"#0F172A","secondaryTextColor":"#0F172A","tertiaryTextColor":"#0F172A","textColor":"#0F172A","clusterBkg":"#F8FAFC","clusterBorder":"#94A3B8","titleColor":"#0F172A"},"flowchart":{"htmlLabels":true,"useMaxWidth":true,"nodeSpacing":22,"rankSpacing":34,"padding":11,"curve":"basis"}}}%%
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Arial, sans-serif","fontSize":"13px","lineColor":"#64748B","edgeLabelBackground":"#F1F5F9","primaryTextColor":"#0F172A","secondaryTextColor":"#0F172A","tertiaryTextColor":"#0F172A","textColor":"#0F172A","clusterBkg":"#F8FAFC","clusterBorder":"#94A3B8","titleColor":"#0F172A"},"flowchart":{"htmlLabels":true,"useMaxWidth":true,"nodeSpacing":22,"rankSpacing":34,"padding":14,"diagramPadding":16,"curve":"basis"}}}%%
 flowchart LR
     subgraph Admission["1 · Admission & API gate (Express)"]
         R_Up("📄 POST /api/resume-scans<br/>PDF ≤4 MiB · ≤20 pages<br/>Optional JD · Idempotency-Key"):::input
-        R_Gate{"🔒 Auth · Origin · Zod<br/>Verify PDF bytes<br/>& key scope"}:::api
+        R_Gate("🔒 Auth · Origin · Zod<br/>Verify PDF bytes<br/>& key scope"):::api
         R_Rej("⛔ Reject pre-queue<br/>400 · 401 · 403 · 409<br/>413 · 415 · 422 · 429"):::fail
         R_Tx[("💾 Atomic DB tx → 202<br/>ResumeScan (QUEUED)<br/>+ JobOutboxMessage")]:::store
     end
@@ -142,7 +142,7 @@ Design: [Resume Analyzer](docs/feature-designs/resume-analyzer.md) · Contract: 
 Keep every job application in one private workspace and run AI company research straight from a saved job — without re-entering the company or role.
 
 ```mermaid
-%%{init: {"theme":"base","themeVariables":{"fontFamily":"Arial, sans-serif","fontSize":"13px","lineColor":"#64748B","edgeLabelBackground":"#F1F5F9","primaryTextColor":"#0F172A","secondaryTextColor":"#0F172A","tertiaryTextColor":"#0F172A","textColor":"#0F172A","clusterBkg":"#F8FAFC","clusterBorder":"#94A3B8","titleColor":"#0F172A"},"flowchart":{"htmlLabels":true,"useMaxWidth":true,"nodeSpacing":22,"rankSpacing":34,"padding":11,"curve":"basis"}}}%%
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Arial, sans-serif","fontSize":"13px","lineColor":"#64748B","edgeLabelBackground":"#F1F5F9","primaryTextColor":"#0F172A","secondaryTextColor":"#0F172A","tertiaryTextColor":"#0F172A","textColor":"#0F172A","clusterBkg":"#F8FAFC","clusterBorder":"#94A3B8","titleColor":"#0F172A"},"flowchart":{"htmlLabels":true,"useMaxWidth":true,"nodeSpacing":22,"rankSpacing":34,"padding":14,"diagramPadding":16,"curve":"basis"}}}%%
 flowchart LR
     subgraph Tracker["1 · Job Tracker (owner-scoped)"]
         J_Save("📝 POST /api/applications<br/>Company + role required<br/>Optional fields · SAVED"):::input
@@ -153,7 +153,7 @@ flowchart LR
     end
 
     subgraph Research["2 · Optional AI Company Research (3 runs / user / company)"]
-        C_Tx{"🔒 Reserve slot (1 DB tx)<br/>UNIQUE (user, company)<br/>reserved + succeeded < 3<br/>+ Run + Outbox (replay → 200)"}:::api
+        C_Tx("🔒 Reserve slot (1 DB tx)<br/>UNIQUE (user, company)<br/>reserved + succeeded < 3<br/>+ Run + Outbox (replay → 200)"):::api
         C_409("⛔ 409 Conflict<br/>RESEARCH_ALLOWANCE_EXHAUSTED<br/>COMPANY_IDENTITY_UNRESOLVED<br/>IDEMPOTENCY_CONFLICT"):::fail
         C_Work("🔄 Outbox → BullMQ → Worker<br/>Public terms only (no notes)<br/>Search: Tavily → Exa → Serper<br/>LLM: GPT-OSS → Gemini → Gemma"):::proc
         C_Ok("✅ SUCCEEDED (1 DB tx)<br/>≥1 cited section · valid IDs<br/>Save report · count run<br/>Kept if app deleted"):::ok
@@ -231,7 +231,7 @@ Contracts: [Applications API](docs/api/job-applications.openapi.json) · [Compan
 Signed-in users will be able to create and join live audio rooms to share experiences, talk through interviews, and learn from peers. Host controls are checked on the server and enforced by LiveKit — not just hidden on screen.
 
 ```mermaid
-%%{init: {"theme":"base","themeVariables":{"fontFamily":"Arial, sans-serif","fontSize":"13px","lineColor":"#64748B","edgeLabelBackground":"#F1F5F9","primaryTextColor":"#0F172A","secondaryTextColor":"#0F172A","tertiaryTextColor":"#0F172A","textColor":"#0F172A","clusterBkg":"#F8FAFC","clusterBorder":"#94A3B8","titleColor":"#0F172A"},"flowchart":{"htmlLabels":true,"useMaxWidth":true,"nodeSpacing":26,"rankSpacing":44,"padding":12,"curve":"basis"}}}%%
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Arial, sans-serif","fontSize":"13px","lineColor":"#64748B","edgeLabelBackground":"#F1F5F9","primaryTextColor":"#0F172A","secondaryTextColor":"#0F172A","tertiaryTextColor":"#0F172A","textColor":"#0F172A","clusterBkg":"#F8FAFC","clusterBorder":"#94A3B8","titleColor":"#0F172A"},"flowchart":{"htmlLabels":true,"useMaxWidth":true,"nodeSpacing":26,"rankSpacing":44,"padding":14,"diagramPadding":16,"curve":"basis"}}}%%
 flowchart LR
     subgraph Voice["Later release · Voice rooms (no audio recording)"]
         subgraph Audio["Audio path — any authenticated member (teal)"]
@@ -242,14 +242,14 @@ flowchart LR
 
         subgraph Mod["Moderation path — host only (amber)"]
             V_Host("👑 Host browser<br/>Mute · remove · close<br/>Idempotent room create"):::input
-            V_Auth{"🔒 Backend authz<br/>Session + hostUserId<br/>+ member in room"}:::api
+            V_Auth("🔒 Backend authz<br/>Session + hostUserId<br/>+ member in room"):::api
             V_Deny("⛔ 403 / 404 / 409<br/>Not host · absent<br/>or room not open"):::fail
             V_Admin("🤖 LiveKit server API<br/>Mute active mic tracks<br/>Disconnect · close room"):::ext
         end
     end
 
     V_Mem <-->|"1. Short-lived grant<br/>(audio only)"| V_Join
-    V_Mem ==>|"2. WebRTC audio<br/>(wss:// + grant)"| V_Room
+    V_Mem ==>|"2. WebRTC audio<br/>wss:// grant"| V_Room
     V_Host -->|"POST /mute · /close<br/>DELETE /participants"| V_Auth
     V_Auth -->|"Denied"| V_Deny
     V_Auth -->|"Authorized"| V_Admin
@@ -299,7 +299,7 @@ Compass is designed as a **modular monolith** in a single monorepo: one React ap
 ### System overview
 
 ```mermaid
-%%{init: {"theme":"base","themeVariables":{"fontFamily":"Arial, sans-serif","fontSize":"13px","lineColor":"#64748B","edgeLabelBackground":"#F1F5F9","primaryTextColor":"#0F172A","secondaryTextColor":"#0F172A","tertiaryTextColor":"#0F172A","textColor":"#0F172A","clusterBkg":"#F8FAFC","clusterBorder":"#94A3B8","titleColor":"#0F172A"},"flowchart":{"htmlLabels":true,"useMaxWidth":true,"nodeSpacing":22,"rankSpacing":34,"padding":11,"curve":"basis"}}}%%
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Arial, sans-serif","fontSize":"13px","lineColor":"#64748B","edgeLabelBackground":"#F1F5F9","primaryTextColor":"#0F172A","secondaryTextColor":"#0F172A","tertiaryTextColor":"#0F172A","textColor":"#0F172A","clusterBkg":"#F8FAFC","clusterBorder":"#94A3B8","titleColor":"#0F172A"},"flowchart":{"htmlLabels":true,"useMaxWidth":true,"nodeSpacing":22,"rankSpacing":34,"padding":14,"diagramPadding":16,"curve":"basis"}}}%%
 flowchart LR
     S_UI("🌐 React 19 SPA (Vercel)<br/>TanStack Query · Zustand<br/>Same-origin /api rewrite"):::input
     S_API("⚡ Express 5 API (Render)<br/>Cookies · Origin/CSRF · Zod<br/>Owner-scoped · /health"):::api
