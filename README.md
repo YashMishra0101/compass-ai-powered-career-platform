@@ -5,7 +5,7 @@
 **An AI-powered career workspace for job seekers — scan resumes with AI, track job applications, and research companies with cited sources.**
 
 ![Status: In Development](https://img.shields.io/badge/Status-In%20Development-D97706?style=flat-square)
-[![License: MIT](https://img.shields.io/badge/License-MIT-2563EB?style=flat-square)](LICENSE)
+[![License: All Rights Reserved](https://img.shields.io/badge/License-All%20Rights%20Reserved-475569?style=flat-square)](LICENSE)
 [![Docs: Documentation](https://img.shields.io/badge/Docs-Documentation-0F766E?style=flat-square)](#documentation)
 
 [Tech Stack](#tech-stack) · [Features](#features) · [Architecture](#architecture) · [Getting Started](#getting-started) · [Documentation](#documentation) · [License](#license--attribution)
@@ -23,6 +23,8 @@ Right now, the repository includes the starter frontend and backend, database se
 ---
 
 ## Tech Stack
+
+> *The tech stack, tools, and architecture shown here are currently planned and may change as development progresses.*
 
 <div align="center">
 
@@ -62,17 +64,14 @@ Right now, the repository includes the starter frontend and backend, database se
 
 </div>
 
-| Layer | Technologies |
+| Additional detail | Stack |
 | :--- | :--- |
-| **Frontend** | React 19, React Router, TypeScript, Vite, Tailwind CSS, shadcn/ui, TanStack Query, Zustand |
-| **Backend** | Node.js, Express 5, TypeScript, Argon2id, Zod, Google OIDC |
-| **Data & jobs** | PostgreSQL (Neon), Prisma 7, Neon adapter, Redis, BullMQ |
+| **Versions & runtime** | React 19, Express 5, TypeScript, Node.js 24 LTS |
+| **Auth & security** | Argon2id, Google OIDC |
+| **Database driver** | Neon adapter |
 | **AI models** | Resume: GPT-OSS 120B (Groq), Qwen 3.8 27B (Preview), Gemma 4 26B (Cloudflare). Research: GPT-OSS 120B (Groq), Gemini 3.8 Flash (Google), Gemma 4 26B (Cloudflare). |
 | **Web search** | Tavily → Exa → Serper |
-| **Testing** | Vitest, React Testing Library, SuperTest, Playwright, Grafana k6 |
-| **DevOps** | pnpm, ESLint, Prettier, Docker, Docker Compose, GitHub Actions |
-| **Hosting** | Vercel (UI), Render (API), Neon (DB) |
-| **Observability** | Pino, Sentry, UptimeRobot |
+| **Tooling & checks** | ESLint, Prettier, Docker Compose, 42Crunch |
 | **Voice *(later)*** | LiveKit Cloud & WebRTC |
 
 The AI and search setup is planned around free tiers where the limits and privacy terms fit. Google’s Gemini free tier is used only for public company research — never for user resumes. Groq lists Qwen as a preview model, and final hosting choices and account limits still need confirmation before launch. See [`docs/ai-providers.md`](docs/ai-providers.md).
@@ -91,7 +90,7 @@ Upload a PDF resume and get clear, AI-powered feedback — with or without a tar
 %%{init: {"theme":"base","themeVariables":{"fontFamily":"Arial, sans-serif","fontSize":"13px","lineColor":"#64748B","edgeLabelBackground":"#F1F5F9","primaryTextColor":"#0F172A","secondaryTextColor":"#0F172A","tertiaryTextColor":"#0F172A","textColor":"#0F172A","clusterBkg":"#F8FAFC","clusterBorder":"#94A3B8","titleColor":"#0F172A"},"flowchart":{"htmlLabels":true,"useMaxWidth":true,"nodeSpacing":22,"rankSpacing":34,"padding":14,"diagramPadding":16,"curve":"basis"}}}%%
 flowchart LR
     subgraph Admission["1 · Admission & API gate (Express)"]
-        R_Up("📄 POST /api/resume-scans<br/>PDF ≤4 MiB · ≤20 pages<br/>Optional JD · Idempotency-Key"):::input
+        R_Up("📄 POST /api/resume-scans<br/>PDF ≤4 MiB · ≤20 pages<br/>Optional JD · Idemp-Key"):::input
         R_Gate("🔒 Auth · Origin · Zod<br/>Verify PDF bytes<br/>& key scope"):::api
         R_Rej("⛔ Reject pre-queue<br/>400 · 401 · 403 · 409<br/>413 · 415 · 422 · 429"):::fail
         R_Tx[("💾 DB tx → 202<br/>ResumeScan<br/>QUEUED + Outbox")]:::store
@@ -99,7 +98,7 @@ flowchart LR
 
     subgraph Async["2 · Async dispatch & AI pipeline"]
         R_Q("🔄 Outbox → BullMQ<br/>Lease · claimToken<br/>Job ID only (no PDF)"):::proc
-        R_Work("🤖 Resume worker<br/>Parse · strip PII<br/>GPT-OSS → Qwen*<br/>→ Gemma 4"):::proc
+        R_Work("🤖 Resume worker<br/>Parse · strip PII<br/>GPT-OSS → Qwen (preview)<br/>→ Gemma 4"):::proc
     end
 
     subgraph Outcome["3 · Durable result & cleanup"]
@@ -400,7 +399,7 @@ The current frontend shows a starter screen. Connecting it to the API through a 
 
 ## License & Attribution
 
-Compass is open-source under the [MIT License](LICENSE). You are free to use, modify, and distribute it in accordance with the license terms. If you build on Compass, please consider crediting the author and linking back to the repository.
+Copyright © 2026 Yash RK Mishra. **All Rights Reserved.** See [LICENSE](LICENSE) for full terms. This repository is publicly viewable for portfolio review, technical evaluation, and hiring purposes only — copying, modifying, distributing, or using this software requires prior written permission.
 
 - **Author:** Yash RK Mishra
 - **Repository:** [YashMishra0101/compass-ai-powered-career-platform](https://github.com/YashMishra0101/compass-ai-powered-career-platform)

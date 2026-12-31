@@ -1,9 +1,23 @@
-MIT License
+Proprietary License — All Rights Reserved
 
-Copyright (c) 2026 Yash Mishra
+Copyright (c) 2026 Yash RK Mishra. All rights reserved.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+This repository, including its source code, documentation, diagrams, and associated assets (collectively, the "Software"), is the exclusive intellectual property of Yash RK Mishra.
 
-The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+1. Permitted Viewing
+   This repository is made publicly available solely so recruiters, hiring managers, developers, and other reviewers may view and read the Software on GitHub for portfolio review, technical evaluation, and hiring purposes. Nothing in this notice restricts rights required by GitHub's Terms of Service for public repositories.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+2. Restrictions
+   Except as expressly stated in Section 1 or with prior written permission from the copyright holder, no permission or license is granted to any person or organization to:
+   - Use, run, or deploy the Software in personal, academic, or commercial projects;
+   - Copy, reproduce, modify, adapt, translate, or create derivative works from the Software;
+   - Publish, distribute, redistribute, sublicense, rent, lease, or sell copies of the Software, in whole or in part.
+
+3. Third-Party Components
+   Third-party libraries, packages, and assets referenced or installed by this project are governed by their respective licenses, not by this notice.
+
+4. Disclaimer of Warranty and Limitation of Liability
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT. IN NO EVENT SHALL THE COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT, OR OTHERWISE, ARISING FROM, OUT OF, OR IN CONNECTION WITH THE SOFTWARE.
+
+For permission requests, please contact the author via the repository at:
+https://github.com/YashMishra0101/compass-ai-powered-career-platform
